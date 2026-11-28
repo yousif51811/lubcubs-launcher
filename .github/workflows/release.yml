@@ -1,0 +1,127 @@
+name: Versioned desktop release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing version tag to build (must match VERSION)'
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+          fetch-depth: 0
+      - name: Check tag matches app version
+        id: version
+        env:
+          RELEASE_TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        shell: python
+        run: |
+          import os, pathlib, re, subprocess
+          tag = os.environ['RELEASE_TAG']
+          version = pathlib.Path('VERSION').read_text().strip()
+          assert re.fullmatch(r'\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?', version), 'Invalid VERSION'
+          assert tag == 'v' + version, 'Tag must match VERSION'
+          tagged = subprocess.check_output(['git', 'rev-parse', 'refs/tags/' + tag + '^{commit}'], text=True).strip()
+          head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          assert tagged == head, 'Checkout must match the existing tag commit'
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write('version=' + version + '\ntag=' + tag + '\n')
+  package:
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, rid: linux-x64}
+          - {os: windows-latest, rid: win-x64}
+          - {os: macos-15-intel, rid: osx-x64}
+          - {os: macos-latest, rid: osx-arm64}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version.outputs.tag }}
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: dotnet restore LubcubsLauncher.sln --locked-mode
+      - run: dotnet test LubcubsLauncher.sln -c Release --no-restore
+      - run: python -m unittest discover -s scripts -p "test_*.py"
+      - name: Build one-file application
+        env:
+          RELEASE_VERSION: ${{ needs.version.outputs.version }}
+        run: python scripts/package.py --rid ${{ matrix.rid }} --version "$RELEASE_VERSION"
+        shell: bash
+      - name: Smoke-test native executable
+        shell: python
+        env:
+          RELEASE_RID: ${{ matrix.rid }}
+        run: |
+          import os, pathlib, subprocess, tempfile
+          rid = os.environ['RELEASE_RID']
+          base = pathlib.Path('build') / rid
+          executable = base / 'Lubcubs Launcher.app/Contents/MacOS/LubcubsLauncher' if rid.startswith('osx') else base / 'publish' / ('LubcubsLauncher.exe' if rid.startswith('win') else 'LubcubsLauncher')
+          with tempfile.TemporaryDirectory() as data:
+              result = subprocess.run([str(executable.resolve()), '--cli', '--data', data, '--list'], check=True, capture_output=True, text=True)
+              assert len(result.stdout.splitlines()) >= 186, 'Bundled catalog missing'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.rid }}
+          path: releases/*
+          if-no-files-found: error
+          retention-days: 7
+  release:
+    needs: [version, package]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version.outputs.tag }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          path: releases
+          merge-multiple: true
+      - name: Verify artifacts and publish complete release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.version.outputs.tag }}
+          RELEASE_VERSION: ${{ needs.version.outputs.version }}
+        shell: python
+        run: |
+          import hashlib, os, pathlib, subprocess
+          folder = pathlib.Path('releases')
+          sums = sorted(folder.glob('*.sha256'))
+          assert len(sums) == 4, 'Expected four platform packages'
+          for checksum in sums:
+              expected, name = checksum.read_text().strip().split('  ', 1)
+              with (folder / name).open('rb') as binary:
+                  assert hashlib.file_digest(binary, 'sha256').hexdigest() == expected, name
+          (folder / 'SHA256SUMS.txt').write_text(''.join(s.read_text() for s in sums))
+          tag = os.environ['RELEASE_TAG']
+          exists = subprocess.run(['gh', 'release', 'view', tag], capture_output=True).returncode == 0
+          if not exists:
+              subprocess.run(['gh', 'release', 'create', tag, '--verify-tag', '--draft', '--title', 'Lubcubs Launcher ' + tag, '--notes-file', 'RELEASE_NOTES.md'], check=True)
+          assets = [str(p) for p in folder.iterdir() if not p.name.endswith('.sha256')]
+          subprocess.run(['gh', 'release', 'upload', tag, *assets, '--clobber'], check=True)
+          prerelease = 'true' if '-' in os.environ['RELEASE_VERSION'] else 'false'
+          subprocess.run(['gh', 'release', 'edit', tag, '--draft=false', '--prerelease=' + prerelease], check=True)

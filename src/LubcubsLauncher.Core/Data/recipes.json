@@ -1,0 +1,42 @@
+[
+  {
+    "mapId": "lc57d6mc6ywwuwr",
+    "minecraft": "1.12.2",
+    "forge": "14.23.5.2816",
+    "javaMajor": 8,
+    "evidence": "Exact Forge version read from bundled logs/latest.log. Archive inspected; in-game startup not yet verified.",
+    "description": "Destroy blocks, earn money, and upgrade TNT and pets.",
+    "playerInfo": "Two-player competitive gameplay documented; larger groups unverified",
+    "verifiedPlatforms": []
+  },
+  {
+    "mapId": "57g6scoqbsio146",
+    "minecraft": "1.12.2",
+    "forge": "14.23.5.2814",
+    "javaMajor": 8,
+    "evidence": "Exact Forge version read from bundled logs/latest.log. Archive inspected; in-game startup not yet verified.",
+    "description": "Build a factory and buy stronger superhero weapons and armor.",
+    "playerInfo": "Two-player competitive gameplay documented; larger groups unverified",
+    "verifiedPlatforms": []
+  },
+  {
+    "mapId": "c12mknjfdswpu8w",
+    "minecraft": "1.12.2",
+    "forge": "14.23.5.2847",
+    "javaMajor": 8,
+    "evidence": "Exact Forge version from world level.dat FML/ModList. Archive inspected; in-game startup not yet verified.",
+    "description": "Build a donut factory, produce donuts and sell them to earn money.",
+    "playerInfo": "Two-player competitive gameplay documented; larger groups unverified",
+    "verifiedPlatforms": []
+  },
+  {
+    "mapId": "vc4gonst7o2j7sl",
+    "minecraft": "1.12.2",
+    "forge": "14.23.5.2847",
+    "javaMajor": 8,
+    "evidence": "Exact Forge version from world level.dat FML/ModList. Archive inspected; in-game startup not yet verified.",
+    "description": "Gather diamonds and emeralds to buy and collect better pets.",
+    "playerInfo": "Two-player competitive gameplay documented; larger groups unverified",
+    "verifiedPlatforms": []
+  }
+]

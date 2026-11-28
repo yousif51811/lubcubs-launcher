@@ -1,0 +1,20 @@
+# Validation record — v0.1.0
+
+## Locally checked on Linux x64
+
+- 26 .NET tests: path traversal rejection, nested extraction, authoritative metadata requirements, duplicate/paginated recursive indexing, cached-catalog survival on refresh failure, removed files, resumable transfers, cancellation, Java version selection, preserving saves, fresh-copy backups, redaction, offline local profile and bundled catalog consistency.
+- Five packaging tests: one Windows executable, one Linux executable, one macOS bundle with matching metadata, rejection of sidecar files, and version validation.
+- Actual Avalonia UI rendering and navigation through Installed, Browse, Downloads, Accounts, Settings and back to Browse; map detail selection. `preview.png` is a rendering of the application, not a mockup.
+- Official MediaFire API indexing: 186 ZIPs across all creator/subfolders.
+- User's existing local 7z archive listed read-only: all 186 catalog filenames matched. Source archive unchanged. Selective extraction uses the installed 7-Zip tool; full collection is never unpacked automatically.
+- Downloaded and inspected TNT Simulator, Donut Factory Tycoon, Pet Simulator 2, and Super Hero Tycoon. Exact Forge metadata recovered from original logs and current world FML ModList.
+- TNT Simulator installed with Minecraft 1.12.2, Java 8 and Forge 14.23.5.2816. Its game client launched, initialized OpenGL and loaded mods. Main-menu/world gameplay was not verified, so no platform is marked Verified.
+- Local version-only loading is used when launching prepared instances; dependency installation is a separate online step.
+
+## GitHub release checks
+
+The versioned release workflow tests and packages on native Windows x64, Linux x64, macOS Intel and macOS Apple Silicon runners. It smoke-tests the self-contained native executable's bundled catalog before publishing. All four assets must finish successfully and pass SHA-256 verification before the draft release is published. See Actions for actual per-run results.
+
+## Limitations
+
+Microsoft sign-in requires a registered application client ID and Minecraft API access; real account sign-in was not exercised. No map is marked Verified on Windows/macOS or Linux. Native packaging/CLI checks do not prove legacy mod compatibility, world gameplay, or multiplayer support. Legacy ARM64 maps require an x64 environment (Intel launcher under Rosetta on Apple Silicon). macOS builds are ad-hoc signed, not notarized. Solid local 7z extraction may spend time seeking through the archive. Graphical desktop/driver requirements and optional 7-Zip are external prerequisites.

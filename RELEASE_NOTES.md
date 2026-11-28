@@ -1,0 +1,14 @@
+# Lubcubs Launcher v0.1.0
+
+First private preview for friends. Includes a Minecraft-inspired desktop UI, 186-map offline catalog, recursive MediaFire refresh, local 7z archive import, isolated game instances, exact starter Forge recipes, Microsoft/local profiles and save-preserving fresh copies.
+
+## Downloads
+
+- **Windows x64:** download the `.exe` and run it. No .NET installation required.
+- **Linux x64:** download the `linux-x64` executable, run `chmod +x <filename>`, then launch it. A graphical desktop and graphics drivers are required.
+- **macOS:** download the matching `.app.zip` and extract the single `.app`. Builds are ad-hoc signed, not Apple notarized. Use macOS Privacy & Security if Gatekeeper requests approval. For legacy 1.12.2 maps on Apple Silicon, choose the **Intel/x64 app under Rosetta 2**.
+- Check download integrity using `SHA256SUMS.txt`.
+
+Online initial installation is needed for Minecraft, Java and Forge even when map ZIPs come from a local archive. Local `.7z` import needs 7-Zip (`7z` or `7zz`). Windows/Linux executables unpack their embedded native runtime internally on first run; no DLL sidecars need to be carried alongside the app.
+
+Microsoft sign-in requires a registered public-client application ID with Minecraft API access. Local profiles work immediately. Unknown map requirements remain experimental or need setup; no universal map compatibility is claimed. See README and VALIDATION for testing coverage and limitations.
