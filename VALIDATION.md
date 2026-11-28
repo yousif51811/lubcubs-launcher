@@ -13,7 +13,7 @@
 
 ## GitHub release checks
 
-The versioned release workflow tests and packages on native Windows x64, Linux x64, macOS Intel and macOS Apple Silicon runners. It smoke-tests the self-contained native executable's bundled catalog before publishing. All four assets must finish successfully and pass SHA-256 verification before the draft release is published. See Actions for actual per-run results.
+The versioned release workflow tests and packages on native Windows x64, Linux x64, macOS Intel and macOS Apple Silicon runners. It smoke-tests the self-contained native executable's bundled catalog before publishing. All four assets must finish successfully and pass SHA-256 verification before the draft release is published. Release v0.1.1 passed all four native build/test/package/CLI smoke checks and checksum validation: https://github.com/yousif51811/lubcubs-launcher/actions/runs/46164613006 . The release contains Windows x64 and Linux x64 standalone executables, plus macOS Intel and ARM64 app bundles.
 
 ## Limitations
 
