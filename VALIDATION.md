@@ -1,9 +1,9 @@
-# Validation record — v0.1.0
+# Validation record — v0.1.1
 
 ## Locally checked on Linux x64
 
 - 26 .NET tests: path traversal rejection, nested extraction, authoritative metadata requirements, duplicate/paginated recursive indexing, cached-catalog survival on refresh failure, removed files, resumable transfers, cancellation, Java version selection, preserving saves, fresh-copy backups, redaction, offline local profile and bundled catalog consistency.
-- Five packaging tests: one Windows executable, one Linux executable, one macOS bundle with matching metadata, rejection of sidecar files, and version validation.
+- Six packaging tests: one Windows executable, one Linux executable, one macOS bundle with matching metadata, rejection of sidecar files, version validation, and removal of optional native debug symbols.
 - Actual Avalonia UI rendering and navigation through Installed, Browse, Downloads, Accounts, Settings and back to Browse; map detail selection. `preview.png` is a rendering of the application, not a mockup.
 - Official MediaFire API indexing: 186 ZIPs across all creator/subfolders.
 - User's existing local 7z archive listed read-only: all 186 catalog filenames matched. Source archive unchanged. Selective extraction uses the installed 7-Zip tool; full collection is never unpacked automatically.

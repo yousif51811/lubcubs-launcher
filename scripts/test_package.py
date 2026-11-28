@@ -32,6 +32,12 @@ class PackagingTests(unittest.TestCase):
         def bad(args,**kwargs):
             self.publish(args,**kwargs);target=pathlib.Path(args[args.index('-o')+1]);(target/'sidecar.dll').write_bytes(b'unexpected')
         with patch.object(package.subprocess,'run',side_effect=bad),self.assertRaisesRegex(RuntimeError,'sidecar'):package.package('win-x64','0.1.0')
+    def test_optional_native_symbols_are_not_shipped(self):
+        def symbols(args,**kwargs):
+            self.publish(args,**kwargs);target=pathlib.Path(args[args.index('-o')+1]);(target/'libSkiaSharp.pdb').write_bytes(b'debug symbols')
+        with patch.object(package.subprocess,'run',side_effect=symbols):out=package.package('win-x64','0.1.1')
+        self.assertEqual(out.read_bytes(),b'test-binary')
+        self.assertFalse((package.root/'build/win-x64/publish/libSkiaSharp.pdb').exists())
     def test_invalid_versions_are_rejected(self):
         for value in ['v0.1.0','latest','0.1','../test','0.1.0;echo unsafe']:
             with self.assertRaises(ValueError):package.validate_version(value)

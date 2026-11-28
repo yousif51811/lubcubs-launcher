@@ -17,8 +17,10 @@ def package(rid,version):
         '--self-contained','true',f'-p:Version={version}','-p:PublishSingleFile=true',
         '-p:IncludeNativeLibrariesForSelfExtract=true','-p:IncludeAllContentForSelfExtract=true',
         '-p:EnableCompressionInSingleFile=true','-p:DebugType=None','-p:DebugSymbols=false',
-        '-p:CopyOutputSymbolsToPublishDirectory=false','-o',str(target),'-v','quiet'],check=True)
+        '-p:CopyOutputSymbolsToPublishDirectory=false','-o',str(target),'-v','quiet'],check=True,cwd=root)
     binary=target/('LubcubsLauncher.exe' if rid=='win-x64' else 'LubcubsLauncher')
+    # Native NuGet packages can copy optional PDBs despite managed-symbol publish flags.
+    for symbols in target.glob('*.pdb'): symbols.unlink()
     leftovers=[p.name for p in target.iterdir() if p!=binary]
     if not binary.is_file() or leftovers:
         raise RuntimeError(f'Expected a single binary, found sidecar files: {leftovers}')

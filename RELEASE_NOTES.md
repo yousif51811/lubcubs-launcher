@@ -1,4 +1,4 @@
-# Lubcubs Launcher v0.1.0
+# Lubcubs Launcher v0.1.1
 
 First private preview for friends. Includes a Minecraft-inspired desktop UI, 186-map offline catalog, recursive MediaFire refresh, local 7z archive import, isolated game instances, exact starter Forge recipes, Microsoft/local profiles and save-preserving fresh copies.
 
