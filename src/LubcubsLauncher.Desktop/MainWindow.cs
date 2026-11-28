@@ -9,6 +9,7 @@ namespace LubcubsLauncher.Desktop;
 public sealed class MainWindow:Window {
  readonly AppPaths paths=new(); readonly HttpClient http=new(){Timeout=TimeSpan.FromMinutes(10)};
  readonly MediaFireClient media;readonly CatalogService catalog;readonly DiagnosticLog log;readonly AccountService accounts;readonly MinecraftService minecraft;readonly LocalArchiveService local;readonly InstallService installer;
+ IReadOnlyDictionary<string,MapPresentation> presentations=new Dictionary<string,MapPresentation>();
  LauncherSettings settings=new();List<MapEntry> maps=[];List<LaunchRecipe> recipes=[];HashSet<string> installed=[];LocalArchiveIndex? localIndex;
  readonly StackPanel navigation=new(){Spacing=7};readonly Grid page=new();readonly TextBlock status=Text("Preparing your workbench…",12,"#BBC4AD");readonly ProgressBar progress=new(){Minimum=0,Maximum=100,Height=5,Foreground=Brush.Parse("#94BE61")};
  readonly TextBox search=new(){PlaceholderText="Search maps…",Width=240};readonly ComboBox category=new(){Width=145};readonly ComboBox creator=new(){Width=150};readonly ComboBox readiness=new(){Width=150};
@@ -27,12 +28,13 @@ public sealed class MainWindow:Window {
   var logo=new Border{Width=48,Height=48,Background=B("#76964C"),BorderBrush=B("#AFCD7B"),BorderThickness=new Thickness(3),Child=Heading("L",32)};sideContent.Children.Add(logo);sideContent.Children.Add(Heading("LUBCUBS",22));sideContent.Children.Add(Text("L A U N C H E R",11,"#B0BE96"));sideContent.Children.Add(new Border{Height=1,Background=B("#75644B"),Margin=new Thickness(0,10)});sideContent.Children.Add(navigation);sideContent.Children.Add(Text("YOUR NEXT\nBLOCKY ADVENTURE.",12,"#ABAB88"));sideContent.Children.Add(Text($"Personal edition • {AppVersion.Value}",10,"#918C76"));side.Children.Add(sideContent);shell.Children.Add(side);
   Grid.SetColumn(page,1);shell.Children.Add(page);
   var footer=new Grid{ColumnDefinitions=new ColumnDefinitions("*,110"),Margin=new Thickness(22,8)};var footText=new StackPanel{Spacing=6};footText.Children.Add(status);footText.Children.Add(progress);footer.Children.Add(footText);var cancel=Button("Cancel",()=>operation?.Cancel());Grid.SetColumn(cancel,1);footer.Children.Add(cancel);Grid.SetRow(footer,1);Grid.SetColumnSpan(footer,2);shell.Children.Add(footer);Content=shell;
-  category.ItemsSource=new[]{"All categories","Tycoon","Simulator","Adventure","Minigame","Other"};category.SelectedIndex=0;readiness.ItemsSource=new[]{"All readiness","Verified","Experimental","Needs setup","Unavailable"};readiness.SelectedIndex=0;
+  category.ItemsSource=new[]{"All categories","Tycoon","Simulator","Adventure","Minigame","Resource pack","Other"};category.SelectedIndex=0;readiness.ItemsSource=new[]{"All readiness","Verified","Experimental","Needs setup","Unavailable"};readiness.SelectedIndex=0;
   search.TextChanged+=(_,_)=>Filter();category.SelectionChanged+=(_,_)=>Filter();creator.SelectionChanged+=(_,_)=>Filter();readiness.SelectionChanged+=(_,_)=>Filter();
   Opened+=async(_,_)=>await Initialize();Closing+=(_,e)=>{if(busy){e.Cancel=true;status.Text="Cancel the current installation before closing. Minecraft can keep running separately.";}else http.Dispose();};
  }
- async Task Initialize(){try{settings=await JsonStore.Read<LauncherSettings>(Path.Combine(paths.Root,"settings.json"))??new();maps=await catalog.Load();recipes=await JsonStore.Resource<List<LaunchRecipe>>("recipes.json");localIndex=await local.Load();await LoadInstalled();creator.ItemsSource=new[]{"All creators"}.Concat(maps.Select(m=>m.Creator).Distinct().Order()).ToArray();creator.SelectedIndex=0;loaded=true;Navigate("Browse");status.Text=$"{maps.Count} maps on your workbench • {localIndex?.Entries.Count??0} available locally";_ = RefreshCatalog(true);}catch(Exception e){Fail(e);}}
+ async Task Initialize(){try{settings=await JsonStore.Read<LauncherSettings>(Path.Combine(paths.Root,"settings.json"))??new();maps=await catalog.Load();recipes=await JsonStore.Resource<List<LaunchRecipe>>("recipes.json");presentations=await PresentationCatalog.Load();localIndex=await local.Load();await LoadInstalled();creator.ItemsSource=new[]{"All creators"}.Concat(maps.Select(m=>m.Creator).Distinct().Order()).ToArray();creator.SelectedIndex=0;loaded=true;Navigate("Browse");status.Text=$"{maps.Count} maps on your workbench • {localIndex?.Entries.Count??0} available locally";_ = RefreshCatalog(true);}catch(Exception e){Fail(e);}}
  async Task LoadInstalled(){installed.Clear();foreach(var m in maps)if(File.Exists(InstallService.ManifestPath(settings,m.Id)))installed.Add(m.Id);await Task.CompletedTask;}
+ MapPresentation? Presentation(MapEntry m)=>presentations.GetValueOrDefault(m.Id);
  LaunchRecipe? Recipe(MapEntry m)=>recipes.FirstOrDefault(r=>r.MapId==m.Id);
  void Navigate(string destination){current=destination;navigation.Children.Clear();foreach(var name in new[]{"Browse","Installed","Downloads","Accounts","Settings"}){var n=name;var b=Button((name==destination?"▸  ":"   ")+name,()=>Navigate(n),name==destination);b.HorizontalAlignment=HorizontalAlignment.Stretch;navigation.Children.Add(b);}filtersPanel?.Children.Clear();page.Children.Clear();page.RowDefinitions.Clear();page.ColumnDefinitions.Clear();
   if(destination is "Browse" or "Installed")BuildBrowse();else if(destination=="Accounts")BuildAccounts();else if(destination=="Settings")BuildSettings();else BuildDownloads();
@@ -43,16 +45,86 @@ public sealed class MainWindow:Window {
   var body=new DockPanel{Margin=new Thickness(20,0,0,0)};DockPanel.SetDock(count,Dock.Top);count.Margin=new Thickness(6,0,0,12);body.Children.Add(count);body.Children.Add(new ScrollViewer{Content=cards,HorizontalScrollBarVisibility=Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled});Grid.SetRow(body,2);page.Children.Add(body);
   var details=new Border{Background=B("#263025"),BorderBrush=B("#46513B"),BorderThickness=new Thickness(1,0,0,0),Child=new ScrollViewer{Content=detail}};Grid.SetColumn(details,1);Grid.SetRow(details,2);page.Children.Add(details);Filter();Details();
  }
- void Filter(){if(!loaded||current is not ("Browse" or "Installed"))return;cards.Children.Clear();var query=search.Text?.Trim()??"";var visible=maps.Where(m=>(current!="Installed"||installed.Contains(m.Id))&&(query.Length==0||$"{m.Title} {m.Creator} {m.Folder}".Contains(query,StringComparison.OrdinalIgnoreCase))&&(category.SelectedIndex<=0||m.Category==category.SelectedItem?.ToString())&&(creator.SelectedIndex<=0||m.Creator==creator.SelectedItem?.ToString())&&(readiness.SelectedIndex<=0||Readiness.Of(m,Recipe(m))==readiness.SelectedItem?.ToString())).OrderByDescending(m=>Recipe(m)!=null).ThenBy(m=>m.Title).ToList();count.Text=$"{visible.Count} MAPS  •  {installed.Count} INSTALLED";
-  foreach(var m in visible){var card=new StackPanel{Spacing=8};card.Children.Add(new BlockArt(m.Category,m.Id.GetHashCode()){Height=104});var title=Heading(m.Title,14);title.Height=40;card.Children.Add(title);card.Children.Add(Text($"{m.Category.ToUpperInvariant()}  •  {m.MinecraftHint??"Version unknown"}",10,"#A9BA96"));card.Children.Add(Text($"{Readiness.Of(m,Recipe(m))}  •  {(installed.Contains(m.Id)?"Installed":localIndex?.Entries.ContainsKey(m.Id)==true?"Local archive":m.SizeLabel)}",11,"#C9C49E"));var button=new Button{Content=card,Width=224,Margin=new Thickness(5,0,7,12),Padding=new Thickness(10),CornerRadius=new CornerRadius(0),Background=B(selected?.Id==m.Id?"#39482F":"#2B3428"),BorderBrush=B(selected?.Id==m.Id?"#A9C67E":"#4A553E"),BorderThickness=new Thickness(1,1,1,3)};button.Click+=(_,_)=>{selected=m;Details();};cards.Children.Add(button);}
-  if(visible.Count==0)cards.Children.Add(Text("No maps here yet. Try another filter, or install a map from Browse.",16));
+ void Filter()
+ {
+  if(!loaded||current is not ("Browse" or "Installed"))return;
+  cards.Children.Clear();var query=search.Text?.Trim()??"";
+  var visible=maps.Where(m=>
+   (current!="Installed"||installed.Contains(m.Id))&&
+   (query.Length==0||$"{m.Title} {m.Creator} {m.Folder} {Presentation(m)?.Summary} {string.Join(' ',Presentation(m)?.Tags??[])}".Contains(query,StringComparison.OrdinalIgnoreCase))&&
+   (category.SelectedIndex<=0||(Presentation(m)?.IsResourcePack==true?"Resource pack":m.Category)==category.SelectedItem?.ToString())&&
+   (creator.SelectedIndex<=0||m.Creator==creator.SelectedItem?.ToString())&&
+   (readiness.SelectedIndex<=0||Readiness.Of(m,Recipe(m))==readiness.SelectedItem?.ToString()))
+   .OrderByDescending(m=>Recipe(m)!=null).ThenBy(m=>Presentation(m)?.Title??m.Title).ToList();
+  count.Text=$"{visible.Count} ITEMS  •  {installed.Count} INSTALLED";
+  foreach(var m in visible)
+  {
+   var info=Presentation(m);var card=new StackPanel{Spacing=8};
+   card.Children.Add(MapArtwork.Create(info,136));
+   var title=Heading(info?.Title??m.Title,15);title.Height=42;title.TextTrimming=TextTrimming.CharacterEllipsis;card.Children.Add(title);
+   var summary=Text(info?.Summary??"An archived Lubcubs creation. Open its details to check setup.",12,"#C5CEB9");summary.Height=48;summary.TextTrimming=TextTrimming.CharacterEllipsis;card.Children.Add(summary);
+   card.Children.Add(Text($"{(info?.IsResourcePack==true?"RESOURCE PACK":m.Category.ToUpperInvariant())}  •  {m.MinecraftHint??"Version unknown"}",10,"#A9BA96"));
+   card.Children.Add(Text($"{(info?.IsResourcePack==true?"Companion content":Readiness.Of(m,Recipe(m)))}  •  {(installed.Contains(m.Id)?"Installed":localIndex?.Entries.ContainsKey(m.Id)==true?"Local archive":m.SizeLabel)}",11,"#C9C49E"));
+   var button=new Button{Content=card,Width=248,Margin=new Thickness(5,0,7,12),Padding=new Thickness(10),CornerRadius=new CornerRadius(0),Background=B(selected?.Id==m.Id?"#39482F":"#2B3428"),BorderBrush=B(selected?.Id==m.Id?"#A9C67E":"#4A553E"),BorderThickness=new Thickness(1,1,1,3)};
+   button.Click+=(_,_)=>{selected=m;Details();};cards.Children.Add(button);
+  }
+  if(visible.Count==0)cards.Children.Add(Text("No matches. Try a map name, theme, or another filter.",16));
  }
- void Details(){detail.Children.Clear();if(selected==null){detail.Children.Add(Heading("Choose your\nnext adventure",21));detail.Children.Add(new BlockArt("Adventure"){Height=135});detail.Children.Add(Text("Select a map to see its setup and launch options.",14,"#B6C2A7"));detail.Children.Add(Text("Category artwork is original illustration. It is not a screenshot of the map.",11,"#8F9D83"));return;}
-  var m=selected;var recipe=Recipe(m);detail.Children.Add(new BlockArt(m.Category){Height=125});detail.Children.Add(Text("CATEGORY ART",9,"#A3AF96"));detail.Children.Add(Heading(m.Title,22));detail.Children.Add(Text($"{m.Creator}\n{m.Folder}",12,"#B2BDA4"));detail.Children.Add(Text(Readiness.Of(m,recipe).ToUpperInvariant(),11,"#BBDD8F"));detail.Children.Add(Text(recipe?.Description??"This map is listed in Lubcubs’ official archive. Detailed gameplay information has not been supplied.",13));detail.Children.Add(Text($"Minecraft {recipe?.Minecraft??m.MinecraftHint??"needs detection"}\n{(recipe?.Forge!=null?"Forge "+recipe.Forge:"Loader detected after extraction")}\n{m.SizeLabel} download\nPlayers: {recipe?.PlayerInfo??"Not verified"}",12,"#B2BDA4"));
-  detail.Children.Add(Text(recipe?.Evidence??"Experimental inspection checks archive metadata and original logs. Filename alone does not authorize a launch configuration.",11,"#A9AF96"));
-  var ready=installed.Contains(m.Id);var play=Button(ready?"PLAY":"INSTALL & PLAY",()=>_ = Play(m,false,false),true);play.IsEnabled=!busy&&!playing&&(m.Available||localIndex?.Entries.ContainsKey(m.Id)==true||ready);detail.Children.Add(play);
-  if(ready){detail.Children.Add(Button("Play offline",()=>_ = Play(m,false,true)));detail.Children.Add(Button("Repair game files",()=>_ = Repair(m)));detail.Children.Add(Button("Fresh copy…",()=>_ = ConfirmFresh(m)));detail.Children.Add(Button("Open instance",()=>OpenPath(InstallService.InstanceDirectory(settings,m.Id))));}
-  detail.Children.Add(Button("Open source page",()=>OpenPath(m.SourceUrl)));detail.Children.Add(Text("Each map has its own world and mods. Existing saves are kept when you repair game files.",11,"#89967F"));
+ void Details()
+ {
+  detail.Children.Clear();
+  if(selected==null)
+  {
+   detail.Children.Add(Heading("Find your next\nadventure",23));
+   detail.Children.Add(Text("Browse real world previews and published map artwork. Select a card for its description, screenshots, and setup.",14,"#B6C2A7"));
+   detail.Children.Add(Text("Try searching for pets, factories, space, or parkour.",12,"#A3B78E"));return;
+  }
+  var m=selected;var recipe=Recipe(m);var info=Presentation(m);
+  detail.Children.Add(MapArtwork.Create(info,160));
+  if(info?.Media.FirstOrDefault() is { } cover)
+  {
+   detail.Children.Add(Text(cover.Kind.ToUpperInvariant(),9,"#A3AF96"));
+   if(info.Media.Length>1)
+   {
+    var gallery=new WrapPanel{Orientation=Orientation.Horizontal};
+    for(var i=0;i<info.Media.Length;i++)
+    {
+     var index=i;var thumb=new Button{Content=MapArtwork.Create(info,54,index),Width=78,Padding=new Thickness(2),Margin=new Thickness(0,0,4,4),CornerRadius=new CornerRadius(0)};
+     thumb.Click+=(_,_)=>ShowImage(info,index);gallery.Children.Add(thumb);
+    }
+    detail.Children.Add(gallery);
+   }
+  }
+  detail.Children.Add(Heading(info?.Title??m.Title,22));
+  if(info?.Tags.Length>0)detail.Children.Add(Text(string.Join("  ·  ",info.Tags),11,"#C6DD9E"));
+  detail.Children.Add(Text(info?.Description??recipe?.Description??"Detailed gameplay information is not yet available for this archived map.",13));
+  detail.Children.Add(Text($"{m.Creator}  •  {(info?.IsResourcePack==true?"Companion resource pack":Readiness.Of(m,recipe))}",11,"#B2BDA4"));
+  var facts=$"Minecraft {recipe?.Minecraft??m.MinecraftHint??"needs detection"}\n{m.SizeLabel} archive";
+  if(info?.ModCount>0)facts+=$"\n{info.ModCount} bundled mod files";
+  if(recipe?.Forge!=null)facts+="\nForge "+recipe.Forge;
+  if(info?.IsResourcePack!=true)facts+="\nPlayers: "+(recipe?.PlayerInfo??"Not verified");
+  detail.Children.Add(Text(facts,12,"#B2BDA4"));
+  var ready=installed.Contains(m.Id);
+  if(info?.IsResourcePack!=true)
+  {
+   var play=Button(ready?"PLAY":"INSTALL & PLAY",()=>_ = Play(m,false,false),true);play.IsEnabled=!busy&&!playing&&(m.Available||localIndex?.Entries.ContainsKey(m.Id)==true||ready);detail.Children.Add(play);
+   if(ready){detail.Children.Add(Button("Play offline",()=>_ = Play(m,false,true)));detail.Children.Add(Button("Repair game files",()=>_ = Repair(m)));detail.Children.Add(Button("Fresh copy…",()=>_ = ConfirmFresh(m)));detail.Children.Add(Button("Open instance",()=>OpenPath(InstallService.InstanceDirectory(settings,m.Id))));}
+  }
+  else detail.Children.Add(Text("This download contains companion textures, not a standalone world. Use it with the matching map.",12,"#D0C89B"));
+  detail.Children.Add(Button("Open download page",()=>OpenPath(m.SourceUrl)));
+  if(info?.Media.FirstOrDefault() is { } source)
+  {
+   detail.Children.Add(Text(source.Attribution,10,"#91A186"));
+   if(!string.IsNullOrEmpty(source.SourceUrl))detail.Children.Add(Button("Image / project source",()=>OpenPath(source.SourceUrl)));
+  }
+  if(info?.DescriptionBasis!="Archive title and contents" && info?.DescriptionSource is { } descriptionSource)detail.Children.Add(Button("Description source",()=>OpenPath(descriptionSource)));
+  detail.Children.Add(Text(info?.DescriptionBasis=="Archive title and contents"?"Summary based on the archive title and bundled contents; detailed mechanics have not been verified.":"Description based on the linked project or gameplay source.",10,"#91A186"));
+ }
+ void ShowImage(MapPresentation map,int index)
+ {
+  var media=map.Media[index];var viewer=new Window{Title=map.Title,Width=900,Height=620,WindowStartupLocation=WindowStartupLocation.CenterOwner,Background=B("#172019")};
+  var content=new StackPanel{Margin=new Thickness(20),Spacing=12};content.Children.Add(MapArtwork.Create(map,450,index));content.Children.Add(Text(media.Attribution,12,"#BBC8B0"));
+  if(!string.IsNullOrEmpty(media.SourceUrl))content.Children.Add(Button("Open source",()=>OpenPath(media.SourceUrl)));viewer.Content=content;viewer.Show(this);
  }
  async Task ConfirmFresh(MapEntry m){if(busy||playing)return;var dialog=new Window{Title="Fresh copy",Width=460,Height=230,WindowStartupLocation=WindowStartupLocation.CenterOwner};var panel=new StackPanel{Margin=new Thickness(24),Spacing=16};panel.Children.Add(Heading("Start a fresh world?",20));panel.Children.Add(Text("Your entire current instance will be kept in a timestamped backup next to the new copy."));panel.Children.Add(Button("Keep backup & install fresh",()=>dialog.Close(true),true));panel.Children.Add(Button("Cancel",()=>dialog.Close(false)));dialog.Content=panel;if(await dialog.ShowDialog<bool>(this))await Play(m,true,false);}
  async Task Play(MapEntry m,bool fresh,bool offline){if(busy||playing)return;await Run(async ct=>{var manifest=await InstallService.Installed(settings,m.Id);if(manifest==null||fresh){var reporter=Progress();manifest=await Task.Run(()=>installer.Install(m,Recipe(m),settings,fresh,reporter,ct),ct);installed.Add(m.Id);}busy=false;playing=true;Dispatcher.UIThread.Post(()=>{Filter();Details();});try{var code=await minecraft.Launch(manifest,settings,offline,Progress(),ct);if(code!=0)throw new IOException($"Minecraft exited with code {code}. Export diagnostics from Downloads for the game log.");}finally{playing=false;}},"Preparing map");}

@@ -1,3 +1,10 @@
+# v0.1.2
+
+- Replace category placeholders with images for all 186 listings: original save icons, published covers and matching screenshots.
+- Add image galleries, source attribution, summaries, searchable theme tags and archive details.
+- Identify 17 resource packs as companion downloads and prevent standalone installation from their detail panels.
+- Mark title-based descriptions clearly; omit unrelated screenshots found in some archives.
+
 # Lubcubs Launcher v0.1.1
 
 First private preview for friends. Includes a Minecraft-inspired desktop UI, 186-map offline catalog, recursive MediaFire refresh, local 7z archive import, isolated game instances, exact starter Forge recipes, Microsoft/local profiles and save-preserving fresh copies.

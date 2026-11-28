@@ -19,4 +19,5 @@
     <ProjectReference Include="..\LubcubsLauncher.Core\LubcubsLauncher.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup><AvaloniaResource Include="Assets/Maps/**" /></ItemGroup>
 </Project>
