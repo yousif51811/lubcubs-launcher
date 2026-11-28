@@ -41,8 +41,8 @@ public sealed class MinecraftService(AppPaths paths,AccountService accounts,Diag
   using var process=await launcher.BuildProcessAsync(manifest.Version,options,ct);
   process.StartInfo.UseShellExecute=false;process.StartInfo.RedirectStandardOutput=true;process.StartInfo.RedirectStandardError=true;
   process.OutputDataReceived+=(_,e)=>{if(e.Data!=null)log.Write(e.Data);};process.ErrorDataReceived+=(_,e)=>{if(e.Data!=null)log.Write(e.Data);};
-  log.Protect(session.AccessToken);progress?.Report(new("Playing",1,"Minecraft is running. You can select the world in Singleplayer."));
-  process.Start();process.BeginOutputReadLine();process.BeginErrorReadLine();await process.WaitForExitAsync();process.WaitForExit();
+  log.Protect(session.AccessToken);ct.ThrowIfCancellationRequested();
+  process.Start();progress?.Report(new("Playing",1,"Minecraft is open • Select your map in Singleplayer"));process.BeginOutputReadLine();process.BeginErrorReadLine();await process.WaitForExitAsync();process.WaitForExit();
   log.Write($"Game exited with code {process.ExitCode}");return process.ExitCode;
  }
 }

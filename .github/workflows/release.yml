@@ -79,7 +79,7 @@ jobs:
           base = pathlib.Path('build') / rid
           executable = base / 'Lubcubs Launcher.app/Contents/MacOS/LubcubsLauncher' if rid.startswith('osx') else base / 'publish' / ('LubcubsLauncher.exe' if rid.startswith('win') else 'LubcubsLauncher')
           with tempfile.TemporaryDirectory() as data:
-              result = subprocess.run([str(executable.resolve()), '--cli', '--data', data, '--list'], check=True, capture_output=True, text=True)
+              result = subprocess.run([str(executable.resolve()), '--cli', '--data', data, '--list', '--validate-catalog'], check=True, capture_output=True, text=True)
               assert len(result.stdout.splitlines()) >= 186, 'Bundled catalog missing'
       - uses: actions/upload-artifact@v4
         with:

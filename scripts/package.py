@@ -16,7 +16,7 @@ def package(rid,version):
     subprocess.run(['dotnet','publish',str(root/'src/LubcubsLauncher.Desktop'),'-c','Release','-r',rid,
         '--self-contained','true',f'-p:Version={version}','-p:PublishSingleFile=true',
         '-p:IncludeNativeLibrariesForSelfExtract=true','-p:IncludeAllContentForSelfExtract=true',
-        '-p:EnableCompressionInSingleFile=true','-p:DebugType=None','-p:DebugSymbols=false',
+        '-p:EnableCompressionInSingleFile=true','-p:PublishTrimmed=true','-p:TrimMode=partial','-p:DebugType=None','-p:DebugSymbols=false',
         '-p:CopyOutputSymbolsToPublishDirectory=false','-o',str(target),'-v','quiet'],check=True,cwd=root)
     binary=target/('LubcubsLauncher.exe' if rid=='win-x64' else 'LubcubsLauncher')
     # Native NuGet packages can copy optional PDBs despite managed-symbol publish flags.

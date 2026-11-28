@@ -1,3 +1,11 @@
+# v0.1.3
+
+- Choose the highest pixel-resolution gallery image as each map’s default.
+- Include the supplied 1240 × 800 Breeding Simulator screenshot.
+- Remove readiness labels and filtering from Browse.
+- Put Play above the gallery, group maintenance under World options, and hide idle progress/Cancel. Once Minecraft opens, show in-game instructions instead of a filled progress bar.
+- Reduce self-contained executable size with partial trimming while preserving launcher metadata and reflection-based JSON.
+
 # v0.1.2
 
 - Replace category placeholders with images for all 186 listings: original save icons, published covers and matching screenshots.

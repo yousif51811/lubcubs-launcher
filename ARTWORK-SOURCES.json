@@ -2458,18 +2458,31 @@
     "descriptionSource": "https://www.mdcran.com/clients/popularmmos",
     "media": [
       {
-        "asset": "71dud19y1w95tjd-0.jpg",
-        "kind": "World preview",
-        "attribution": "Original world icon from 1.12.2 -Breeding Simulator.zip",
-        "sourceUrl": "https://www.mediafire.com/file/71dud19y1w95tjd/1.12.2_-Breeding_Simulator.zip/file",
-        "archivePath": "1.12.2 -Breeding Simulator/saves/Breeding Simulator/icon.png"
+        "asset": "71dud19y1w95tjd-user.jpg",
+        "width": 1240,
+        "height": 800,
+        "kind": "Project artwork",
+        "attribution": "Breeding Simulator artwork • supplied project image",
+        "sourceUrl": "https://static.wixstatic.com/media/160f56_3b2ddc1d79554329bc0dd7f1035da22a~mv2.png/v1/fill/w_1240,h_800,al_c,q_90,usm_0.66_1.00_0.01,enc_avif,quality_auto/160f56_3b2ddc1d79554329bc0dd7f1035da22a~mv2.png",
+        "archivePath": null
       },
       {
         "asset": "71dud19y1w95tjd-1.jpg",
         "kind": "Bundled screenshot",
         "attribution": "Screenshot bundled with 1.12.2 -Breeding Simulator.zip",
         "sourceUrl": "https://www.mediafire.com/file/71dud19y1w95tjd/1.12.2_-Breeding_Simulator.zip/file",
-        "archivePath": "1.12.2 -Breeding Simulator/screenshots/2020-01-12_22.21.17.png"
+        "archivePath": "1.12.2 -Breeding Simulator/screenshots/2020-01-12_22.21.17.png",
+        "width": 640,
+        "height": 339
+      },
+      {
+        "asset": "71dud19y1w95tjd-0.jpg",
+        "kind": "World preview",
+        "attribution": "Original world icon from 1.12.2 -Breeding Simulator.zip",
+        "sourceUrl": "https://www.mediafire.com/file/71dud19y1w95tjd/1.12.2_-Breeding_Simulator.zip/file",
+        "archivePath": "1.12.2 -Breeding Simulator/saves/Breeding Simulator/icon.png",
+        "width": 64,
+        "height": 64
       }
     ]
   },

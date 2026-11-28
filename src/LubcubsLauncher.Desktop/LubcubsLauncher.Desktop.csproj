@@ -7,6 +7,8 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <!-- Keep reflection-based launcher metadata and authentication compatible with partial trimming. -->
+    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
   </PropertyGroup>
 
   <ItemGroup>
@@ -19,5 +21,6 @@
     <ProjectReference Include="..\LubcubsLauncher.Core\LubcubsLauncher.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup><TrimmerRootAssembly Include="LubcubsLauncher.Core" /></ItemGroup>
   <ItemGroup><AvaloniaResource Include="Assets/Maps/**" /></ItemGroup>
 </Project>

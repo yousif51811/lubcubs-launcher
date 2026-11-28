@@ -19,6 +19,8 @@ public sealed record MapPresentation
 
 public sealed record MapMedia
 {
+    public int Width { get; init; }
+    public int Height { get; init; }
     public string Asset { get; init; } = "";
     public string Kind { get; init; } = "World preview";
     public string Attribution { get; init; } = "";
@@ -29,5 +31,5 @@ public sealed record MapMedia
 public static class PresentationCatalog
 {
     public static async Task<IReadOnlyDictionary<string, MapPresentation>> Load() =>
-        (await JsonStore.Resource<List<MapPresentation>>("presentation.json")).ToDictionary(m => m.MapId);
+        (await JsonStore.Resource<List<MapPresentation>>("presentation.json")).Select(m => m with { Media = m.Media.OrderByDescending(i => (long)i.Width * i.Height).ToArray() }).ToDictionary(m => m.MapId);
 }
