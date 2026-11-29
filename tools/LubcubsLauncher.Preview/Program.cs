@@ -37,7 +37,7 @@ if(saved?.HasPlayer!=true||saved.Profile.Name!="Friend_1")throw new Exception("P
 if(!window.GetVisualDescendants().OfType<TextBlock>().Any(t=>t.Text=="Friend_1"))throw new Exception("Saved player feedback missing");
 Capture(Path.Combine(Path.GetDirectoryName(output)!,"player-selected.png"));
 foreach(var label in new[]{"Installed","Browse","Downloads","Player","Settings","Browse"}){Click(label);Console.WriteLine("Navigation OK: "+label);}
-Click("Settings");window.GetVisualDescendants().OfType<CheckBox>().Single().IsChecked=false;Click("Save settings");Pump();
+Click("Settings");window.GetVisualDescendants().OfType<CheckBox>().Single(c=>Equals(c.Content,"Use performance defaults (recommended)")).IsChecked=false;Click("Save settings");Pump();
 saved=Task.Run(()=>LubcubsLauncher.Core.JsonStore.Read<LubcubsLauncher.Core.LauncherSettings>(Path.Combine(testRoot,"settings.json"))).GetAwaiter().GetResult();
 if(saved?.HasPlayer!=true||saved.OptimizeGame)throw new Exception("Settings lost player selection or optimization choice");
 Click("Browse");

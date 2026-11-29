@@ -10,6 +10,26 @@ public sealed class LauncherTests:IDisposable {
  public void Dispose(){if(Directory.Exists(root))Directory.Delete(root,true);}
  string FileAt(string n)=>Path.Combine(root,n);
  void Zip(string path,params(string Name,string Content)[] files){using var z=ZipFile.Open(path,ZipArchiveMode.Create);foreach(var f in files){using var s=new StreamWriter(z.CreateEntry(f.Name).Open());s.Write(f.Content);}}
+ [Fact]public async Task FriendsModsDownloadCacheAndOfflineInstall(){
+  var payload=Encoding.UTF8.GetBytes("pinned mod bytes");var hash=Convert.ToHexString(SHA256.HashData(payload));var spec=new FriendsMod("lan","LAN test","lan.jar","https://example.test/lan.jar",hash,"example/","https://example.test");int requests=0;
+  using var http=new HttpClient(new Handler(_=>{requests++;return new HttpResponseMessage(HttpStatusCode.OK){Content=new ByteArrayContent(payload)};}));var service=new FriendsMods(new(root),new(http),new[]{spec});var settings=new LauncherSettings();
+  await service.Apply(FileAt("game one"),"1.12.2","14.23.5.2816",settings,false,null,default);Assert.Equal(1,requests);Assert.Equal(payload,File.ReadAllBytes(FileAt("game one/mods/lubcubs-lan.jar")));
+  await service.Apply(FileAt("game two"),"1.12.2","14.23.5.2816",settings,true,null,default);Assert.Equal(1,requests);Assert.True(File.Exists(FileAt("game two/mods/lubcubs-lan.jar")));
+  settings.LanSupport=false;await service.Apply(FileAt("game two"),"1.12.2","14.23.5.2816",settings,true,null,default);Assert.False(File.Exists(FileAt("game two/mods/lubcubs-lan.jar")));
+ }
+ [Fact]public async Task FriendsModsPreserveUserVersionsAndWorlds(){
+  var spec=new FriendsMod("voice","Voice test","voice.jar","https://example.test/voice.jar",new string('0',64),"example/","https://example.test");Directory.CreateDirectory(FileAt("game/mods/1.12.2"));Zip(FileAt("game/mods/1.12.2/my-version.jar"),("example/Mod.class","own mod"));Directory.CreateDirectory(FileAt("game/saves/world"));File.WriteAllText(FileAt("game/saves/world/level.dat"),"save");
+  using var http=new HttpClient(new Handler(_=>throw new Exception("No download expected")));var service=new FriendsMods(new(root),new(http),new[]{spec});
+  await service.Apply(FileAt("game"),"1.12.2","14.23.5.2816",new(),true,null,default);Assert.False(File.Exists(FileAt("game/mods/lubcubs-voice.jar")));Assert.Equal("save",File.ReadAllText(FileAt("game/saves/world/level.dat")));
+  await service.Apply(FileAt("game"),"1.12.2","14.23.5.2816",new(){VoiceChat=false},true,null,default);Assert.True(File.Exists(FileAt("game/mods/1.12.2/my-version.jar")));
+ }
+ [Fact]public async Task FriendsModsOfflineMissingAndModifiedAreActionable(){
+  var spec=new FriendsMod("skins","Skin test","skin.jar","https://example.test/skin.jar",new string('0',64),"example/","https://example.test");using var http=new HttpClient(new Handler(_=>throw new Exception("Offline must not request")));var service=new FriendsMods(new(root),new(http),new[]{spec});
+  var e=await Assert.ThrowsAsync<IOException>(()=>service.Apply(FileAt("game"),"1.12.2","forge",new(),true,null,default));Assert.Contains("not cached",e.Message);
+  File.WriteAllText(FileAt("game/mods/lubcubs-skin.jar"),"user change");await Assert.ThrowsAsync<IOException>(()=>service.Apply(FileAt("game"),"1.12.2","forge",new(){RestoreSkins=false},true,null,default));Assert.Equal("user change",File.ReadAllText(FileAt("game/mods/lubcubs-skin.jar")));
+ }
+ [Theory][InlineData("1.12.2",null)][InlineData("1.16.5","forge")][InlineData("1.12.1","forge")]public async Task FriendsModsSkipUnsupportedCombinations(string minecraft,string? forge){using var http=new HttpClient(new Handler(_=>throw new Exception("Must not download")));await new FriendsMods(new(root),new(http)).Apply(FileAt("game"),minecraft,forge,new(),false,null,default);Assert.False(Directory.Exists(FileAt("game")));}
+ [Fact]public void FriendsModsAreEnabledByDefaultAndPinned(){var settings=new LauncherSettings();Assert.True(settings.LanSupport&&settings.RestoreSkins&&settings.VoiceChat);Assert.Equal(3,FriendsMods.Catalog.Count);foreach(var mod in FriendsMods.Catalog){Assert.Equal(64,mod.Sha256.Length);Assert.StartsWith("https://",mod.Url);}}
  [Theory][InlineData("../outside.txt")][InlineData("/tmp/outside.txt")][InlineData("C:/outside.txt")][InlineData("safe/../../outside.txt")][InlineData("..\\outside.txt")]
  public async Task ExtractionRejectsTraversal(string entry){var zip=FileAt("unsafe.zip");Zip(zip,(entry,"bad"));await Assert.ThrowsAsync<InvalidDataException>(()=>ArchiveInspector.Extract(zip,FileAt("extract"),default));Assert.False(File.Exists(FileAt("outside.txt")));}
  [Fact]public async Task ExtractionHandlesNestedFolders(){var zip=FileAt("safe.zip");Zip(zip,("deep/map/saves/world/level.dat","x"));await ArchiveInspector.Extract(zip,FileAt("out"),default);Assert.True(File.Exists(FileAt("out/deep/map/saves/world/level.dat")));}

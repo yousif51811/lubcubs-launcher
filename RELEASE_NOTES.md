@@ -1,3 +1,10 @@
+# v0.1.5
+
+- Automatically install LAN Server Properties, CustomSkinLoader and Simple Voice Chat for Forge 1.12.2, including existing instances on online Play.
+- Add host/join instructions: the host chooses Open to LAN → Online mode OFF, then friends join using different local names. Voice chat setup uses V.
+- Add individual Settings toggles. Pin download checksums, cache mods for offline use, avoid duplicate map-provided mods and preserve modified files.
+- Keep third-party mod downloads outside the launcher package. Unsupported game/loader versions remain unchanged.
+
 # v0.1.4
 
 - Replace Accounts with a local Player chooser: inline validation, clear saved-name feedback, keyboard support and first-launch setup.

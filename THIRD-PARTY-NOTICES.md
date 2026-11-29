@@ -3,3 +3,11 @@
 CmlLib.Core and related CmlLib libraries: MIT. Avalonia: MIT. HtmlAgilityPack: MIT. SharpZipLib: MIT. LZMA SDK: public domain (see package notices). Other transitive dependencies retain their published licenses. Resolve exact versions from the project files and NuGet lockfiles. NuGet package metadata contains full license references.
 
 The application does not bundle Minecraft, Forge, Java runtimes, map ZIPs or mod JARs. These are retrieved at runtime from their original sources or copied from the user's local archive and remain under their original terms. The Forge installer library may open Forge's support/advertising page after successful installation. Terrain textures are original procedural art. Bundled map previews, screenshots and gameplay thumbnails belong to their original creators (Lubcubs, collaborating builders and credited video publishers). Source URLs and archive paths are recorded in ARTWORK-SOURCES.json and shown in the image gallery. Inclusion in this personal launcher does not transfer their rights.
+
+## Optional game mods downloaded at runtime
+
+The launcher downloads unmodified official mod files directly from publisher distribution URLs; they are not included in this repository or launcher packages. Their own licenses apply:
+
+- LAN Server Properties 1.0, Rikka0_0 / CISM: [official file](https://www.curseforge.com/minecraft/mc-mods/lan-server-properties/files/2994188), [source branch](https://github.com/rikka0w0/LanServerProperties/tree/1.12.2). All rights retained by the author.
+- CustomSkinLoader Universal 15.1, xfl03 and contributors: [official file](https://modrinth.com/mod/customskinloader/version/yyYvYfZI), [GPL-3.0 source/license](https://github.com/xfl03/MCCustomSkinLoader).
+- Simple Voice Chat Forge 1.12.2-2.6.27, Max Henkel: [official file](https://modrinth.com/mod/simple-voice-chat/version/YCa5DHCu), [source/license](https://github.com/henkelmax/simple-voice-chat). All rights reserved; upstream beta for this Minecraft version.

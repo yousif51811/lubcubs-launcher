@@ -19,6 +19,7 @@ public sealed class MinecraftService(AppPaths paths,AccountService accounts,Diag
   await launcher.InstallAsync(layout.Minecraft,ct);
   var version=layout.Minecraft;
   if(layout.Forge!=null){progress?.Report(new("Installing Forge",0,layout.Forge));var installer=new ForgeInstaller(launcher);try{version=await installer.Install(layout.Minecraft,layout.Forge,new ForgeInstallOptions{CancellationToken=ct,JavaPath=string.IsNullOrWhiteSpace(settings.JavaOverride)?null:settings.JavaOverride,InstallerOutput=new Progress<string>(log.Write)});}catch(FileNotFoundException e)when(Path.GetFileName(e.FileName)=="version.json"){log.Write("Using legacy Forge install_profile.json adapter.");version=await LegacyForge.Install(paths,directory,layout.Minecraft,layout.Forge,ct);}await launcher.InstallAsync(version,ct);}
+  using(var http=new HttpClient()){await new FriendsMods(paths,new Downloader(http)).Apply(directory,layout.Minecraft,layout.Forge,settings,false,progress,ct);}
   return version;
  }
  public static async Task ValidateJava(string executable,int expected,CancellationToken ct){
@@ -34,6 +35,7 @@ public sealed class MinecraftService(AppPaths paths,AccountService accounts,Diag
   CheckPlatform(manifest.Minecraft);var launcher=Launcher(manifest.GameDirectory,true);
   // A prepared instance is launched directly: offline play must never invoke an installer.
   var session=await accounts.Session(settings,offline,ct);
+  using(var http=new HttpClient()){await new FriendsMods(paths,new Downloader(http)).Apply(manifest.GameDirectory,manifest.Minecraft,manifest.Forge,settings,offline,progress,ct);}
   var java=string.IsNullOrWhiteSpace(settings.JavaOverride)?launcher.GetJavaPath(await launcher.GetVersionAsync(manifest.Version,ct)):settings.JavaOverride;
   if(string.IsNullOrWhiteSpace(java))throw new FileNotFoundException("Required Java runtime is missing. Repair the game files while online.");
   await ValidateJava(java,manifest.JavaMajor,ct);

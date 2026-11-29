@@ -43,7 +43,7 @@ public sealed partial class MainWindow
   if(settings.HasPlayer)panel.Children.Add(Button("BROWSE MAPS",()=>{pendingPlay=null;Navigate("Browse");}));
   panel.Children.Add(new Border{Height=1,Background=B("#48563D"),Margin=new Thickness(0,8)});
   panel.Children.Add(Text("Play together",18,"#D5E6B8"));
-  panel.Children.Add(Text("Local names work in singleplayer, LAN worlds and servers that allow local profiles. Servers that require Microsoft authentication won’t accept them.",13,"#AEBBA2"));
+  panel.Children.Add(Text("For Forge 1.12.2, the launcher installs LAN support, skin loading and voice chat by default. The host must launch through the updated launcher, then choose Open to LAN → Online mode OFF → Start. Friends join from Multiplayer using different names. Press V to configure voice chat. Servers that require Microsoft authentication won’t accept local profiles.",13,"#AEBBA2"));
   body.Children.Add(panel);
  }
 }

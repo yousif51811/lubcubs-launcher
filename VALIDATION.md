@@ -1,8 +1,8 @@
-# Validation record — v0.1.4
+# Validation record — v0.1.5
 
 ## Locally checked on Linux x64
 
-- 41 .NET tests, including player-name validation/persistence, stable offline identity, launch gating, performance option preservation and memory headroom: path traversal rejection, nested extraction, authoritative metadata requirements, duplicate/paginated recursive indexing, cached-catalog survival on refresh failure, removed files, resumable transfers, cancellation, Java version selection, preserving saves, fresh-copy backups, redaction, offline local profile and bundled catalog consistency.
+- 48 .NET tests, including player-name validation/persistence, stable offline identity, launch gating, performance option preservation and memory headroom: path traversal rejection, nested extraction, authoritative metadata requirements, duplicate/paginated recursive indexing, cached-catalog survival on refresh failure, removed files, resumable transfers, cancellation, Java version selection, preserving saves, fresh-copy backups, redaction, offline local profile and bundled catalog consistency.
 - Six packaging tests: one Windows executable, one Linux executable, one macOS bundle with matching metadata, rejection of sidecar files, version validation, and removal of optional native debug symbols.
 - Actual Avalonia UI rendering and navigation through Installed, Browse, Downloads, Player, Settings and back to Browse; map detail selection. `preview.png` is a rendering of the application, not a mockup.
 - Official MediaFire API indexing: 186 ZIPs across all creator/subfolders.
@@ -10,6 +10,10 @@
 - Downloaded and inspected TNT Simulator, Donut Factory Tycoon, Pet Simulator 2, and Super Hero Tycoon. Exact Forge metadata recovered from original logs and current world FML ModList.
 - TNT Simulator installed with Minecraft 1.12.2, Java 8 and Forge 14.23.5.2816. Its game client launched, initialized OpenGL and loaded mods. Main-menu/world gameplay was not verified, so no platform is marked Verified.
 - Local version-only loading is used when launching prepared instances; dependency installation is a separate online step.
+
+- Friends-mod tests cover verified online download, cache-only offline installation, disabling managed files, preserving user-provided mods/saves, duplicate detection, missing offline cache, modified file protection and unsupported loader/version combinations.
+
+- Linux x64 client startup with TNT Simulator / Forge 14.23.5.2816: all 38 mods loaded, including LAN Server Properties, CustomSkinLoader and voice chat. Voice chat initialized Opus, RNNoise, Speex and LAME. This is a startup check; a second-player LAN join, microphone audio, skin rendering and other OS game launches have not been tested.
 
 ## GitHub release checks
 
