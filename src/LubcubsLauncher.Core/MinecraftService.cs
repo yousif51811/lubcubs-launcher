@@ -37,7 +37,8 @@ public sealed class MinecraftService(AppPaths paths,AccountService accounts,Diag
   var java=string.IsNullOrWhiteSpace(settings.JavaOverride)?launcher.GetJavaPath(await launcher.GetVersionAsync(manifest.Version,ct)):settings.JavaOverride;
   if(string.IsNullOrWhiteSpace(java))throw new FileNotFoundException("Required Java runtime is missing. Repair the game files while online.");
   await ValidateJava(java,manifest.JavaMajor,ct);
-  var options=new MLaunchOption{Session=session,MaximumRamMb=settings.RamMb,MinimumRamMb=Math.Min(1024,settings.RamMb),ScreenWidth=settings.Width,ScreenHeight=settings.Height,JavaPath=java,GameLauncherName="LubcubsLauncher",GameLauncherVersion=AppVersion.Value};
+  await GamePerformance.Apply(manifest.GameDirectory,manifest.Minecraft,settings.OptimizeGame,ct);
+  var options=new MLaunchOption{Session=session,MaximumRamMb=GamePerformance.EffectiveRam(settings.RamMb,GC.GetGCMemoryInfo().TotalAvailableMemoryBytes),MinimumRamMb=512,ScreenWidth=settings.Width,ScreenHeight=settings.Height,JavaPath=java,GameLauncherName="LubcubsLauncher",GameLauncherVersion=AppVersion.Value};
   using var process=await launcher.BuildProcessAsync(manifest.Version,options,ct);
   process.StartInfo.UseShellExecute=false;process.StartInfo.RedirectStandardOutput=true;process.StartInfo.RedirectStandardError=true;
   process.OutputDataReceived+=(_,e)=>{if(e.Data!=null)log.Write(e.Data);};process.ErrorDataReceived+=(_,e)=>{if(e.Data!=null)log.Write(e.Data);};

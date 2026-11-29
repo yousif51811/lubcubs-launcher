@@ -1,6 +1,6 @@
 # Lubcubs Launcher
 
-A Minecraft-style, personal desktop launcher for Lubcubs’ Java Edition maps. Built with C#/.NET 10 and Avalonia 12. Includes a snapshot of **186 maps**, recursive MediaFire refresh, local 7z indexing, isolated game instances, automatic Minecraft/Java/Forge setup, and Microsoft/local profiles.
+A Minecraft-style, personal desktop launcher for Lubcubs’ Java Edition maps. Built with C#/.NET 10 and Avalonia 12. Includes a snapshot of **186 maps**, recursive MediaFire refresh, local 7z indexing, isolated game instances, automatic Minecraft/Java/Forge setup, and local player profiles.
 
 ## Run
 
@@ -14,11 +14,11 @@ dotnet run --project src/LubcubsLauncher.Desktop
 
 ## First play
 
-1. Open **Accounts**, enter a local player name, and select **Use local profile**. The default profile is Player.
+1. On first launch, choose a local player name on the **Player** page and select **Save player**. Play requires an explicitly saved name; no automatic Player identity or Microsoft sign-in is used. Each friend should choose a different name.
 2. Optionally open **Settings**, enter the path to your `Lubcubs Maps.7z`, and click **Index local archive**. Install 7-Zip first (`7z` or `7zz` on PATH; the standard Windows installation is also detected). Indexing lists ZIPs without extracting the collection. Local import works on all three operating systems with 7-Zip installed.
 3. Browse or search, choose a map and click **Install & Play**. Local ZIPs are preferred over downloads. The exact archive SHA-256 must match the catalog. Minecraft assets and Java still require internet on first installation.
 4. Select the map world in Minecraft’s Singleplayer menu. Existing LAN/server controls remain inside Minecraft.
-5. Later, use **Play offline** to launch a fully prepared instance without installing/downloading dependencies. Microsoft profiles use their cached name/UUID with an offline session; local profiles do not need an account.
+5. Later, use **Play offline** to launch a fully prepared instance without installing/downloading dependencies. Local profiles do not need an account. Their offline UUIDs are stable and match Minecraft’s name-based identity algorithm.
 
 A solid 7z archive may need to decompress gigabytes internally to reach one ZIP. Only the selected ZIP is written to disk. Cancellation stops extraction. The original archive is never edited. Keep enough disk space for the cached ZIP, temporary unpacking, game, and any fresh-copy backups.
 
@@ -31,11 +31,13 @@ A solid 7z archive may need to decompress gigabytes internally to reach one ZIP.
 - **Repair game files** restores Minecraft/loader dependencies and leaves worlds/mods/config unchanged. It does not repair custom map content. **Fresh copy** backs up the entire old instance and installs the original map anew.
 - Changing the instance directory selects another library; it does not move existing saves.
 
-## Microsoft account configuration
+## Player names and performance
 
-Local profiles are immediately usable. Microsoft online play requires your own Microsoft public-client application registration, personal Microsoft account support, device-code authentication, and the required Minecraft API access approval. Enter its client ID in **Accounts**, then follow the displayed device-code instructions. No client secret is needed or supported. See the official CmlLib authentication documentation: https://cmllib.github.io/CmlLib.Core-wiki/en/auth.microsoft/ .
+The Player page validates and saves names independently of game settings, shows the active identity, and resumes a pending launch after setup. Local profiles work in singleplayer, LAN and servers that permit local profiles. Servers requiring Microsoft authentication cannot be joined using this launcher.
 
-MSAL stores OAuth tokens using Windows protected storage, macOS Keychain, or Linux Secret Service. Storage availability is verified; there is no plaintext fallback. Xbox/Minecraft tokens are held only in memory and refreshed from the secure OAuth cache. Sign out removes cached accounts. Microsoft login has not been live-tested without a registered client ID and a user-owned account. Authentication failures are shown instead of silently switching profiles.
+Performance defaults are enabled in Settings. Before the first launch of each map, the launcher applies fast graphics, a six-chunk view distance, reduced particles, disabled clouds/entity shadows, two mipmap levels and a 120 FPS cap. Original options are backed up as `options.txt.before-lubcubs`; resource-pack selections, key bindings and mod-specific settings are preserved. Later in-game changes are retained. Disable the option to manage graphics yourself, or explicitly reapply it to installed maps. No optimization mods are added to archived packs.
+
+The Java heap leaves at least 2 GB of total system memory outside the configured heap (with a 1 GB heap floor); the initial heap is 512 MB. This reduces memory pressure but does not guarantee a particular frame rate. World complexity, legacy mods, graphics drivers and hardware still matter.
 
 ## Data
 
@@ -60,7 +62,7 @@ dotnet run --project src/LubcubsLauncher.Desktop -- --cli --import "/path/Lubcub
 dotnet run --project src/LubcubsLauncher.Desktop -- --cli --data /tmp/lubcubs-test --map lc57d6mc6ywwuwr
 ```
 
-Add `--launch` to the last command to start Minecraft with a local Player profile. `--inspect /path/map.zip` reports detected archive requirements. The preview tool renders the actual desktop UI and exercises all sidebar pages without needing a desktop session.
+Add `--launch --username YourName` to the last command to select a local profile and start Minecraft. `--inspect /path/map.zip` reports detected archive requirements. The preview tool renders the actual desktop UI and exercises all sidebar pages without needing a desktop session.
 
 ## Build and package
 
@@ -76,4 +78,4 @@ Creates a self-contained single Windows `.exe`, single Linux executable, and mac
 
 All 186 archive listings include bundled images and editorial summaries. World save icons, selected matching screenshots, and published project/gameplay covers replace category placeholders. Galleries show attribution and source links; ARTWORK-SOURCES.json records provenance. Descriptions based only on archive titles are identified explicitly. The 17 resource packs are labeled as companion content rather than playable worlds. This is an unofficial personal launcher, not a Mojang/Microsoft or Lubcubs product. Third-party dependencies and downloaded game/mod content retain their own licenses. No game or map archives are redistributed in the app packages.
 
-Release builds use compressed self-contained single-file publishing with partial trimming. Avalonia and framework code can be trimmed; the launcher Core assembly is rooted and reflection-based JSON remains enabled. Native AOT/full trimming are not enabled because authentication and Forge dependencies use reflection. Linux v0.1.3 measured about 28 MB versus v0.1.2’s 53 MB (decimal); sizes vary by platform.
+Release builds use compressed self-contained single-file publishing with partial trimming. Avalonia and framework code can be trimmed; the launcher Core assembly is rooted and reflection-based JSON remains enabled. Native AOT/full trimming are not enabled because Forge dependencies use reflection. Linux v0.1.3 measured about 28 MB versus v0.1.2’s 53 MB (decimal); sizes vary by platform.

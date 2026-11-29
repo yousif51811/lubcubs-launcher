@@ -144,15 +144,6 @@
           "SharpZipLib": "1.4.2"
         }
       },
-      "CmlLib.Core.Auth.Microsoft": {
-        "type": "Transitive",
-        "resolved": "3.5.2",
-        "contentHash": "7NDEcw+QCBD2D1MGDx4CLNQxK+0vgGEL1uhQ1LvEQW2keLlCY+Tb6BXZsEHVzuhAux4PHaBWM3QitY7Ne+SuLQ==",
-        "dependencies": {
-          "CmlLib.Core.Commons": "4.0.0",
-          "XboxAuthNet.Game": "1.5.0"
-        }
-      },
       "CmlLib.Core.Commons": {
         "type": "Transitive",
         "resolved": "4.0.0",
@@ -211,41 +202,6 @@
         "resolved": "0.11.7",
         "contentHash": "zCwrbHqXE77aR5+fMh+WVDBfnAFSqwsC69pM9iutyuuxGWXAB0KeAhhX7akWsqRcXSbgRNvRsVweXP2zVeVaEg=="
       },
-      "Microsoft.Extensions.DependencyInjection.Abstractions": {
-        "type": "Transitive",
-        "resolved": "8.0.1",
-        "contentHash": "fGLiCRLMYd00JYpClraLjJTNKLmMJPnqxMaiRzEBIIvevlzxz33mXy39Lkd48hu1G+N21S7QpaO5ZzKsI6FRuA=="
-      },
-      "Microsoft.Extensions.Logging.Abstractions": {
-        "type": "Transitive",
-        "resolved": "8.0.1",
-        "contentHash": "RIFgaqoaINxkM2KTOw72dmilDmTrYA0ns2KW4lDz4gZ2+o6IQ894CzmdL3StM2oh7QQq44nCWiqKqc4qUI9Jmg==",
-        "dependencies": {
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "8.0.1"
-        }
-      },
-      "Microsoft.Identity.Client": {
-        "type": "Transitive",
-        "resolved": "4.92.0",
-        "contentHash": "mvzvyZ0pG8gODD8+76u1HfpHzHk/Df8ylLdrrJImWdbAcV0PUx41Q/S3eojIAhH9T+upRf2cxKRli9208GC3Bw==",
-        "dependencies": {
-          "Microsoft.IdentityModel.Abstractions": "8.14.0"
-        }
-      },
-      "Microsoft.Identity.Client.Extensions.Msal": {
-        "type": "Transitive",
-        "resolved": "4.92.0",
-        "contentHash": "dQm4p27eitqWdJiIMoqn043Yx19OiFpHqYZGrP3cW5Ew3h3dQSPwD0kLC6xPlzVCQPYuAaNDl6f0xh//uLFVDQ==",
-        "dependencies": {
-          "Microsoft.Identity.Client": "4.92.0",
-          "System.Security.Cryptography.ProtectedData": "4.5.0"
-        }
-      },
-      "Microsoft.IdentityModel.Abstractions": {
-        "type": "Transitive",
-        "resolved": "8.14.0",
-        "contentHash": "iwbCpSjD3ehfTwBhtSNEtKPK0ICun6ov7Ibx6ISNA9bfwIyzI2Siwyi9eJFCJBwxowK9xcA1mj+jBWiigeqgcQ=="
-      },
       "SharpZipLib": {
         "type": "Transitive",
         "resolved": "1.4.2",
@@ -280,39 +236,10 @@
         "resolved": "3.119.4",
         "contentHash": "XOpbx/4CReO2wYsq2s6rbvdauc6dntG4Zv499sHGTJ87bwZaFXszFkwql3+FIZMc8kUPeaj3Mx2ezIJmo8a1Kg=="
       },
-      "System.Security.Cryptography.ProtectedData": {
-        "type": "Transitive",
-        "resolved": "4.5.0",
-        "contentHash": "wLBKzFnDCxP12VL9ANydSYhk59fC4cvOr9ypYQLPnAj48NQIhqnjdD2yhP8yEKyBJEjERWS9DisKL7rX5eU25Q=="
-      },
       "Tmds.DBus.Protocol": {
         "type": "Transitive",
         "resolved": "0.94.1",
         "contentHash": "11YMr7FnAbL83bQmVxlhbIKHvSLxjO81D12Ej0QMSGXMDTxNA9MTOa4MQxx43nv5el/efuPHwzyrj6a5ha2gug=="
-      },
-      "XboxAuthNet": {
-        "type": "Transitive",
-        "resolved": "3.1.0",
-        "contentHash": "+J4JQ3Eq52Xp1JmddftJ3k0wzX5ZUSpifMUC+JqU1XB6keDn9Gu1G6EVviISppGrLU9GMyquI7rtJB0GZD2jrQ=="
-      },
-      "XboxAuthNet.Game": {
-        "type": "Transitive",
-        "resolved": "1.5.0",
-        "contentHash": "WnYjZ+NCIZgEWPW8zSh5uC50sadTkleSQI3OpKsM9+kvkCDEINlbpn7ey5GtsP4oTl3oCfHh3gHnspU893Nicw==",
-        "dependencies": {
-          "Microsoft.Extensions.Logging.Abstractions": "8.0.1",
-          "XboxAuthNet": "3.1.0"
-        }
-      },
-      "XboxAuthNet.Game.Msal": {
-        "type": "Transitive",
-        "resolved": "0.2.0",
-        "contentHash": "iSvdXpUlu00rwlaWJRiWA29ldRjwxH58882sTsQtLc+VW+rEg8riL9t+SCTve/ucp7tvQrsyQbSoNUnKO1MtjQ==",
-        "dependencies": {
-          "Microsoft.Identity.Client": "4.61.3",
-          "Microsoft.Identity.Client.Extensions.Msal": "4.61.3",
-          "XboxAuthNet.Game": "1.4.0"
-        }
       },
       "LubcubsLauncher": {
         "type": "Project",
@@ -320,17 +247,14 @@
           "Avalonia.Desktop": "[12.2.0, )",
           "Avalonia.Fonts.Inter": "[12.2.0, )",
           "Avalonia.Themes.Fluent": "[12.2.0, )",
-          "LubcubsLauncher.Core": "[0.1.0, )"
+          "LubcubsLauncher.Core": "[0.1.4, )"
         }
       },
       "lubcubslauncher.core": {
         "type": "Project",
         "dependencies": {
           "CmlLib.Core": "[4.1.0, )",
-          "CmlLib.Core.Auth.Microsoft": "[3.5.2, )",
-          "CmlLib.Core.Installer.Forge": "[2.0.0, )",
-          "Microsoft.Identity.Client.Extensions.Msal": "[4.92.0, )",
-          "XboxAuthNet.Game.Msal": "[0.2.0, )"
+          "CmlLib.Core.Installer.Forge": "[2.0.0, )"
         }
       }
     }

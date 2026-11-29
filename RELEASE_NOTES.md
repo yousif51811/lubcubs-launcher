@@ -1,3 +1,12 @@
+# v0.1.4
+
+- Replace Accounts with a local Player chooser: inline validation, clear saved-name feedback, keyboard support and first-launch setup.
+- Require an explicitly chosen local name before Play; preserve stable Minecraft offline UUIDs and resume the selected map after setup.
+- Remove Microsoft sign-in and its authentication dependencies.
+- Enable conservative graphics defaults on each map’s first launch, preserving resource packs, controls and later in-game edits. Add opt-out and explicit reapply controls.
+- Leave system-memory headroom when selecting the game heap and use a smaller initial heap.
+- Test profile persistence, launch gating, options preservation and restart behavior.
+
 # v0.1.3
 
 - Choose the highest pixel-resolution gallery image as each map’s default.

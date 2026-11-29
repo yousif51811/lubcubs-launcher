@@ -21,3 +21,8 @@ jobs:
       - run: dotnet restore LubcubsLauncher.sln --locked-mode
       - run: dotnet test LubcubsLauncher.sln -c Release --no-restore
       - run: python -m unittest discover -s scripts -p "test_*.py"
+      - name: Exercise local player setup and launcher UI
+        if: runner.os == 'Linux'
+        run: |
+          dotnet restore tools/LubcubsLauncher.Preview --locked-mode
+          dotnet run --project tools/LubcubsLauncher.Preview -c Release --no-restore -- preview.png

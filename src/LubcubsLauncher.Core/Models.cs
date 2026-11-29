@@ -19,9 +19,14 @@ public sealed class LauncherSettings {
  public string InstallDirectory {get;set;}=Path.Combine(AppPaths.DefaultRoot,"instances");
  public int RamMb {get;set;}=GC.GetGCMemoryInfo().TotalAvailableMemoryBytes>=8L*1024*1024*1024?4096:2048;
  public int Width {get;set;}=1280; public int Height {get;set;}=720;
- public string? JavaOverride {get;set;} public string MicrosoftClientId {get;set;}="";
+ public string? JavaOverride {get;set;}
+ public bool OptimizeGame {get;set;}=true;
+ public bool PlayerChosen {get;set;}
+ public bool HasPlayer=>PlayerChosen&&Profile.Kind=="Local"&&PlayerProfiles.ValidName(Profile.Name);
+ public LauncherSettings Copy()=>(LauncherSettings)MemberwiseClone();
+ public void RequirePlayer(){if(!HasPlayer)throw new InvalidOperationException("Choose a local player name before playing.");}
  public Profile Profile {get;set;}=new("Player");
- public void Validate(){if(RamMb<1024||RamMb>65536)throw new InvalidDataException("RAM must be between 1024 and 65536 MB."); if(Width<640||Height<480||Width>16384||Height>16384)throw new InvalidDataException("Resolution must be between 640×480 and 16384×16384."); if(!System.Text.RegularExpressions.Regex.IsMatch(Profile.Name,@"^[A-Za-z0-9_]{1,16}$"))throw new InvalidDataException("Use a player name of 1–16 letters, numbers or underscores."); if(!Path.IsPathFullyQualified(InstallDirectory))throw new InvalidDataException("Choose an absolute installation path."); if(!string.IsNullOrWhiteSpace(JavaOverride)&&!File.Exists(JavaOverride))throw new FileNotFoundException("Java override does not exist.");}
+ public void Validate(){if(RamMb<1024||RamMb>65536)throw new InvalidDataException("RAM must be between 1024 and 65536 MB."); if(Width<640||Height<480||Width>16384||Height>16384)throw new InvalidDataException("Resolution must be between 640×480 and 16384×16384."); if(!PlayerProfiles.ValidName(Profile.Name))throw new InvalidDataException("Use a player name of 1–16 letters, numbers or underscores."); if(!Path.IsPathFullyQualified(InstallDirectory))throw new InvalidDataException("Choose an absolute installation path."); if(!string.IsNullOrWhiteSpace(JavaOverride)&&!File.Exists(JavaOverride))throw new FileNotFoundException("Java override does not exist.");}
 }
 public static class AppVersion {public static string Value=>typeof(AppVersion).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute),false).OfType<System.Reflection.AssemblyInformationalVersionAttribute>().First().InformationalVersion.Split('+')[0];}
 public static class Platform {public static string Id => $"{(OperatingSystem.IsWindows()?"win":OperatingSystem.IsMacOS()?"osx":"linux")}-{RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant()}";}
