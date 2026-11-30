@@ -1,3 +1,11 @@
+# v0.1.7
+
+- Add an integrated Tailscale page: official installer/setup, service start, browser sign-in, connect/disconnect and live status.
+- Show visible devices with online/offline state, available direct/relay indicators, copyable IPs and Minecraft IP:port helpers.
+- Open Tailscale invite/share links and the official device-sharing controls. No launcher passwords, API keys or backend account system.
+- Reuse existing installations and saved sessions; keep VPN configuration and credentials under Tailscale's control. OS administrator/VPN approval is still required.
+- Add sign-in/key redaction and tests for parsing, trusted links, installer selection, setup dispatch, address validation and UI flows using example devices.
+
 # v0.1.6
 
 - Add optional e4all internet hosting for Forge 1.12.2: enable in Settings, open to LAN with Online Mode off, and share the generated address. No separate VPN setup required.

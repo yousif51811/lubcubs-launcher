@@ -16,7 +16,7 @@ A Minecraft-inspired desktop launcher for browsing and playing Lubcubs’ Java E
 - Prepare an isolated game instance with the required Minecraft, Java, Forge, mods and world when the requirements can be determined reliably.
 - Use an existing `Lubcubs Maps.7z` archive or download individual map archives through public MediaFire interfaces.
 - Launch fully prepared instances offline, using a local player name with a stable offline UUID.
-- Add compatible LAN support, skin loading and proximity voice chat to Forge 1.12.2 instances. Optional **e4all** hosting shares a world over the internet without a separate VPN.
+- Add compatible LAN support, skin loading and proximity voice chat to Forge 1.12.2 instances. An integrated **Tailscale** page handles VPN setup, sign-in, status and peer addresses; optional **e4all** hosting is also available.
 - Keep saves isolated, preserve them during repair, and back up the previous instance when starting a fresh copy.
 
 This is an **unofficial launcher**. It is not affiliated with or endorsed by Lubcubs, the map creators, Mojang or Microsoft. Minecraft and map/mod content retain their respective ownership and licenses. Game/map archives are not bundled with the application.
@@ -59,6 +59,24 @@ Everyone needs the same map, Minecraft/Forge versions and compatible gameplay mo
 For Forge 1.12.2, **LAN Server Properties** installs by default. The host opens a singleplayer world, selects **Escape → Open to LAN → Online mode: OFF → Start**. Friends join from Multiplayer. If discovery fails, use Direct Connect with the host's local IP and the port printed in chat.
 
 Authentication is controlled by the host. Updating only the joining player cannot change your friend's authentication setting. Local names are not authenticated, so keep these sessions on trusted networks.
+
+### Different networks with voice: integrated Tailscale
+
+Open **Tailscale** in the sidebar:
+
+1. Select **Install & set up** if needed. The launcher downloads the official installer/script and starts the OS setup flow. Approve administrator/VPN prompts and complete the official installer when shown. Existing installations are reused.
+2. Select **Connect / sign in**. Tailscale's sign-in page opens in your browser; the launcher never asks for your password or stores auth keys. Already signed-in devices reconnect using their saved Tailscale session.
+3. Use **Share / invite friend** to open Tailscale's Machines page and create a device-sharing link for the host computer. Send it to your friend yourself. They can paste it into the launcher's invite field to open and accept it in their browser. Alternatively, use devices with access to the same tailnet. Sharing still follows Tailscale's account/permission rules; it is not an anonymous launcher lobby.
+4. Host the Minecraft world with **Online mode OFF**. Enter the LAN port from Minecraft chat in the launcher and select **Copy game address** on the host device. Friends join that `Tailscale-IP:port` using Minecraft Direct Connect. LAN discovery usually does not cross Tailscale.
+5. Leave Simple Voice Chat enabled on both ends and press **V** for microphone setup. Allow its traffic through the host's firewall and Tailscale rules. Tailscale carries IP traffic, including voice's UDP traffic, so a separate e4all voice bridge is not needed. Turn **e4all off** in Settings when using this path.
+
+Status refreshes every five seconds while the page is open. The device list shows Tailscale-visible computers, their online/offline presence and available direct/relayed connection indicators—not Minecraft player presence or guaranteed service reachability. Copy an IP alone or add the current LAN port for Direct Connect.
+
+Tailscale is **system-wide software**. It stays installed/connected after the launcher closes; **Disconnect device** affects other apps too. Cancelling the launcher wait does not roll back a system installer or browser sign-in already underway. No network configuration is changed just by opening the page. Connect preserves existing route/exit-node preferences and never uses `--reset` or forces reauthentication. On Linux, setup uses `pkexec` and Tailscale's official installation script; Connect may request admin approval to grant the current OS user operator permission. Systems without a graphical privilege helper need manual installation from [Tailscale](https://tailscale.com/download). Windows uses the official EXE installer, and macOS opens the official PKG and app; current Tailscale requires macOS 13 or newer. Native OS approval cannot be bypassed.
+
+Device status and sign-in URLs are kept in memory, not written to launcher settings/logs. Diagnostic redaction also covers Tailscale auth URLs and auth keys. VPN credentials remain under Tailscale's control. Windows/macOS installers are checked against the vendor's published SHA-256 checksum; the Linux script is retrieved over HTTPS and uses the system package manager.
+
+![Tailscale page with example device data](tailscale.png)
 
 ### Different networks: e4all, without Tailscale
 
@@ -142,7 +160,7 @@ dotnet run --project src/LubcubsLauncher.Desktop -- --cli --import "/path/Lubcub
 dotnet run --project src/LubcubsLauncher.Desktop -- --cli --data /tmp/lubcubs-test --map lc57d6mc6ywwuwr --launch --username YourName
 ```
 
-`--inspect /path/map.zip` reports detected requirements. Add `--offline` for an already prepared instance, or `--internet-hosting` to enable e4all for that CLI instance. These CLI switches do not change the desktop's saved settings.
+`--tailscale-status` prints connection state and an online-peer count without device names, addresses or auth links. `--inspect /path/map.zip` reports detected requirements. Add `--offline` for an already prepared instance, or `--internet-hosting` to enable e4all for that CLI instance. These CLI switches do not change the desktop's saved settings.
 
 ## Packages and releases
 

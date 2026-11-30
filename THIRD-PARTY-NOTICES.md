@@ -15,3 +15,7 @@ The launcher downloads unmodified official mod files directly from publisher dis
 - e4all Legacy Forge 2.5.0+1.12.2, Synquox/JustPixel, Skye and xhyrom: [official file](https://modrinth.com/mod/e4all/version/uiDLAdOe), [MIT source/license](https://github.com/Synquox/e4all). Dependencies bundled in the upstream JAR retain their own notices. Downloaded unmodified, not redistributed in launcher packages.
 
 - Optional e4all Legacy Forge 2.5.0+1.12.2, JustPixel / Synquox, skyevg and xhyrom: [official build](https://modrinth.com/mod/e4all/version/uiDLAdOe), [MIT source/license](https://github.com/Synquox/e4all). Downloaded unmodified at runtime, not redistributed in launcher packages; legacy beta limitations apply.
+
+## Tailscale integration
+
+Tailscale is separate software downloaded from [Tailscale's official distribution](https://tailscale.com/download), not included in launcher packages. Its own licenses and service terms apply. The integration uses its local CLI and official sign-in/sharing pages; it is not affiliated with or endorsed by Tailscale. [Source and license](https://github.com/tailscale/tailscale).

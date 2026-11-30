@@ -1,8 +1,8 @@
-# Validation record — v0.1.6
+# Validation record — v0.1.7
 
 ## Locally checked on Linux x64
 
-- 52 .NET tests, including player-name validation/persistence, stable offline identity, launch gating, performance option preservation and memory headroom: path traversal rejection, nested extraction, authoritative metadata requirements, duplicate/paginated recursive indexing, cached-catalog survival on refresh failure, removed files, resumable transfers, cancellation, Java version selection, preserving saves, fresh-copy backups, redaction, offline local profile and bundled catalog consistency.
+- 82 .NET tests, including player-name validation/persistence, stable offline identity, launch gating, performance option preservation and memory headroom: path traversal rejection, nested extraction, authoritative metadata requirements, duplicate/paginated recursive indexing, cached-catalog survival on refresh failure, removed files, resumable transfers, cancellation, Java version selection, preserving saves, fresh-copy backups, redaction, offline local profile and bundled catalog consistency.
 - Six packaging tests: one Windows executable, one Linux executable, one macOS bundle with matching metadata, rejection of sidecar files, version validation, and removal of optional native debug symbols.
 - Actual Avalonia UI rendering and navigation through Installed, Browse, Downloads, Player, Settings and back to Browse; map detail selection. `preview.png` is a rendering of the application, not a mockup.
 - Official MediaFire API indexing: 186 ZIPs across all creator/subfolders.
@@ -19,6 +19,10 @@
 
 - e4all tests cover opt-in defaults, managed LAN-helper replacement/restoration and preserving conflicting user-provided JARs. Party-size tests distinguish documented counts, unknown counts, explicit maximums and resource packs. UI checks exercise two-player, three-player, include-unknown and unknown-only filtering and hosting-setting persistence.
 - Linux x64 / TNT Simulator / Forge 14.23.5.2816 started with e4all Legacy 2.5.0, CustomSkinLoader and voice chat together; Forge reported all 38 mods loaded. Old Forge emitted nonfatal ASM scanning warnings for a bundled newer Mixin integration class. No LAN world was opened or remote relay connection/two-player join tested. e4all remains experimental and opt-in.
+
+- Tailscale tests cover status/peer parsing, login/approval/stopped states, missing CLI/service errors, vendor-only HTTPS link handling, installer metadata and setup dispatch, preserving connection preferences, disconnect, IPv4/IPv6 game addresses and auth-link/key redaction. Native installers/elevated commands use test doubles and do not modify the CI machines.
+- Headless UI checks exercise the Tailscale sidebar, device/address rendering, port helper, rejecting untrusted links, opening valid invitations, disconnect/reconnect and install/setup states. Published Tailscale screenshots contain only fixture devices and addresses.
+- Read-only Linux check against an existing Tailscale installation returned Running and an online-peer count through the packaged CLI entry point. No sign-in, disconnect, reinstall or route changes were performed on that system during verification. Native OS installer/UAC/VPN approval flows and a two-computer Minecraft/voice session have not been tested.
 
 ## GitHub release checks
 
