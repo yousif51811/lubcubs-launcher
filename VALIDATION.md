@@ -1,8 +1,8 @@
-# Validation record — v0.1.5
+# Validation record — v0.1.6
 
 ## Locally checked on Linux x64
 
-- 48 .NET tests, including player-name validation/persistence, stable offline identity, launch gating, performance option preservation and memory headroom: path traversal rejection, nested extraction, authoritative metadata requirements, duplicate/paginated recursive indexing, cached-catalog survival on refresh failure, removed files, resumable transfers, cancellation, Java version selection, preserving saves, fresh-copy backups, redaction, offline local profile and bundled catalog consistency.
+- 52 .NET tests, including player-name validation/persistence, stable offline identity, launch gating, performance option preservation and memory headroom: path traversal rejection, nested extraction, authoritative metadata requirements, duplicate/paginated recursive indexing, cached-catalog survival on refresh failure, removed files, resumable transfers, cancellation, Java version selection, preserving saves, fresh-copy backups, redaction, offline local profile and bundled catalog consistency.
 - Six packaging tests: one Windows executable, one Linux executable, one macOS bundle with matching metadata, rejection of sidecar files, version validation, and removal of optional native debug symbols.
 - Actual Avalonia UI rendering and navigation through Installed, Browse, Downloads, Player, Settings and back to Browse; map detail selection. `preview.png` is a rendering of the application, not a mockup.
 - Official MediaFire API indexing: 186 ZIPs across all creator/subfolders.
@@ -14,6 +14,11 @@
 - Friends-mod tests cover verified online download, cache-only offline installation, disabling managed files, preserving user-provided mods/saves, duplicate detection, missing offline cache, modified file protection and unsupported loader/version combinations.
 
 - Linux x64 client startup with TNT Simulator / Forge 14.23.5.2816: all 38 mods loaded, including LAN Server Properties, CustomSkinLoader and voice chat. Voice chat initialized Opus, RNNoise, Speex and LAME. This is a startup check; a second-player LAN join, microphone audio, skin rendering and other OS game launches have not been tested.
+
+- Hosting-switch tests verify replacing/restoring the managed LAN helper and preserving conflicting user files. Party-size tests distinguish documented examples, explicit limits, unknown information and resource packs. Headless UI checks exercise the 2-player, 3-player, unknown-count and include-unknown filters and e4all setting persistence.
+
+- e4all tests cover opt-in defaults, managed LAN-helper replacement/restoration and preserving conflicting user-provided JARs. Party-size tests distinguish documented counts, unknown counts, explicit maximums and resource packs. UI checks exercise two-player, three-player, include-unknown and unknown-only filtering and hosting-setting persistence.
+- Linux x64 / TNT Simulator / Forge 14.23.5.2816 started with e4all Legacy 2.5.0, CustomSkinLoader and voice chat together; Forge reported all 38 mods loaded. Old Forge emitted nonfatal ASM scanning warnings for a bundled newer Mixin integration class. No LAN world was opened or remote relay connection/two-player join tested. e4all remains experimental and opt-in.
 
 ## GitHub release checks
 

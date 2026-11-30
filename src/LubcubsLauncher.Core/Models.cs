@@ -20,6 +20,7 @@ public sealed class LauncherSettings {
  public int RamMb {get;set;}=GC.GetGCMemoryInfo().TotalAvailableMemoryBytes>=8L*1024*1024*1024?4096:2048;
  public int Width {get;set;}=1280; public int Height {get;set;}=720;
  public string? JavaOverride {get;set;}
+ public bool InternetHosting {get;set;}
  public bool LanSupport {get;set;}=true;
  public bool RestoreSkins {get;set;}=true;
  public bool VoiceChat {get;set;}=true;

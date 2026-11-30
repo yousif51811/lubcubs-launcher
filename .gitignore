@@ -7,3 +7,12 @@ releases/
 .vs/
 __pycache__/
 *.pyc
+
+# Local credentials and game/server state must not be published.
+.env
+.env.*
+*.pem
+*.key
+settings.json
+server.properties
+eula.txt

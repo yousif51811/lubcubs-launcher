@@ -11,6 +11,7 @@ public sealed record MapPresentation
     public string? DescriptionSource { get; init; }
     public string ContentKind { get; init; } = "World";
     public string[] Tags { get; init; } = [];
+    public MapPlayers? Players { get; init; }
     public int ModCount { get; init; }
     public string[] WorldNames { get; init; } = [];
     public MapMedia[] Media { get; init; } = [];

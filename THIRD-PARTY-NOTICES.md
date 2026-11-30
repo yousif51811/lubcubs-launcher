@@ -11,3 +11,7 @@ The launcher downloads unmodified official mod files directly from publisher dis
 - LAN Server Properties 1.0, Rikka0_0 / CISM: [official file](https://www.curseforge.com/minecraft/mc-mods/lan-server-properties/files/2994188), [source branch](https://github.com/rikka0w0/LanServerProperties/tree/1.12.2). All rights retained by the author.
 - CustomSkinLoader Universal 15.1, xfl03 and contributors: [official file](https://modrinth.com/mod/customskinloader/version/yyYvYfZI), [GPL-3.0 source/license](https://github.com/xfl03/MCCustomSkinLoader).
 - Simple Voice Chat Forge 1.12.2-2.6.27, Max Henkel: [official file](https://modrinth.com/mod/simple-voice-chat/version/YCa5DHCu), [source/license](https://github.com/henkelmax/simple-voice-chat). All rights reserved; upstream beta for this Minecraft version.
+
+- e4all Legacy Forge 2.5.0+1.12.2, Synquox/JustPixel, Skye and xhyrom: [official file](https://modrinth.com/mod/e4all/version/uiDLAdOe), [MIT source/license](https://github.com/Synquox/e4all). Dependencies bundled in the upstream JAR retain their own notices. Downloaded unmodified, not redistributed in launcher packages.
+
+- Optional e4all Legacy Forge 2.5.0+1.12.2, JustPixel / Synquox, skyevg and xhyrom: [official build](https://modrinth.com/mod/e4all/version/uiDLAdOe), [MIT source/license](https://github.com/Synquox/e4all). Downloaded unmodified at runtime, not redistributed in launcher packages; legacy beta limitations apply.

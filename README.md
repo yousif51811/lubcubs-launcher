@@ -1,94 +1,164 @@
 # Lubcubs Launcher
 
-A Minecraft-style, personal desktop launcher for Lubcubs’ Java Edition maps. Built with C#/.NET 10 and Avalonia 12. Includes a snapshot of **186 maps**, recursive MediaFire refresh, local 7z indexing, isolated game instances, automatic Minecraft/Java/Forge setup, and local player profiles.
+A Minecraft-inspired desktop launcher for browsing and playing Lubcubs’ Java Edition map archive on **Windows, macOS and Linux**.
 
-## Run
+> [!WARNING]
+> **This project is vibecoded.** It is an AI-assisted hobby project, originally made for a small group of friends—not a professionally audited or production-ready launcher. Expect bugs, incomplete compatibility and rough edges. **Back up your worlds before using it.** Passing automated tests or producing a release does not mean every map, mod or operating system has been tested in-game.
 
-Download the release asset matching your OS. Windows ships one `.exe`; Linux ships one executable (run `chmod +x` after downloading); macOS ships a ZIP containing one `.app` bundle. No .NET or system Java installation is required. Linux needs a graphical desktop, OpenGL drivers and the native libraries Avalonia requires. macOS packages are ad-hoc signed, not Apple-notarized: use System Settings → Privacy & Security to allow the app if you trust this build. No signing or notarization credentials are included.
+**[Download the latest release](https://github.com/yousif51811/lubcubs-launcher/releases/latest)** · [Release notes](RELEASE_NOTES.md) · [What has actually been tested](VALIDATION.md) · [Report an issue](https://github.com/yousif51811/lubcubs-launcher/issues)
 
-From source, install the .NET 10 SDK, then:
+![The launcher browsing the map archive](preview.png)
+
+## What it does
+
+- Browse a cached archive of **186 listings: 169 worlds/maps and 17 companion resource packs**, with thumbnails, galleries, descriptions and source links.
+- Search by name/theme and filter by category, creator and party size. Player counts distinguish documented support, explicit limits and unknown information.
+- Prepare an isolated game instance with the required Minecraft, Java, Forge, mods and world when the requirements can be determined reliably.
+- Use an existing `Lubcubs Maps.7z` archive or download individual map archives through public MediaFire interfaces.
+- Launch fully prepared instances offline, using a local player name with a stable offline UUID.
+- Add compatible LAN support, skin loading and proximity voice chat to Forge 1.12.2 instances. Optional **e4all** hosting shares a world over the internet without a separate VPN.
+- Keep saves isolated, preserve them during repair, and back up the previous instance when starting a fresh copy.
+
+This is an **unofficial launcher**. It is not affiliated with or endorsed by Lubcubs, the map creators, Mojang or Microsoft. Minecraft and map/mod content retain their respective ownership and licenses. Game/map archives are not bundled with the application.
+
+## Install
+
+Choose the asset for your computer from [Releases](https://github.com/yousif51811/lubcubs-launcher/releases/latest):
+
+| Platform | Download | Run it |
+| --- | --- | --- |
+| Windows x64 | `LubcubsLauncher-v…-win-x64.exe` | Open the executable. |
+| Linux x64 | `LubcubsLauncher-v…-linux-x64` | Make it executable with `chmod +x`, then run it. |
+| macOS Intel | `LubcubsLauncher-v…-osx-x64.app.zip` | Unzip and open the `.app`. |
+| macOS Apple Silicon | `LubcubsLauncher-v…-osx-arm64.app.zip` | Unzip and open the `.app`; see the legacy-game restriction below. |
+
+The packages include .NET; a system Java installation is not required for supported automatic setup. Minecraft, Java, map files and optional mods still download separately when needed. Internet is required for the initial setup.
+
+**Legacy maps on Apple Silicon:** old Minecraft/native-library combinations are not supported by the ARM64 launcher. Use the **Intel launcher under Rosetta 2** for those maps. A successful ARM64 launcher build is not a claim of legacy Minecraft compatibility.
+
+The builds are unsigned on Windows and ad-hoc signed, **not notarized**, on macOS. If macOS blocks a build you trust, use System Settings → Privacy & Security to allow it. Linux requires a graphical desktop, working graphics drivers and Avalonia's native runtime prerequisites. Download checksums are supplied in `SHA256SUMS.txt`.
+
+## Play your first map
+
+1. On the **Player** page, enter a name and select **Save player**. Use 1–16 letters, numbers or underscores. Each friend needs a different name.
+2. Optionally select **Settings → Index local archive** and choose your `Lubcubs Maps.7z`. This requires 7-Zip (`7z`/`7zz`, or a detected standard Windows installation).
+3. Browse, select a map and press **Install & Play**. The launcher prefers a matching local archive over a remote download.
+4. Once Minecraft opens, select the world from **Singleplayer**. One-click launch prepares and starts Minecraft; it does not universally skip Minecraft's world-selection menu.
+5. After preparation, **World options → Play offline** launches using installed/cached files without downloading dependencies.
+
+There is **no Microsoft sign-in**. Local profiles work in singleplayer and with hosts that allow them. They cannot join servers requiring Microsoft authentication. This project does not grant a Minecraft license.
+
+A solid 7z archive can take time to seek through. Indexing does not unpack the whole collection, and the source archive stays unchanged. Keep disk space available for downloads, staging, installed files and backups.
+
+## Play with friends
+
+Everyone needs the same map, Minecraft/Forge versions and compatible gameplay mods.
+
+### Same network: local LAN
+
+For Forge 1.12.2, **LAN Server Properties** installs by default. The host opens a singleplayer world, selects **Escape → Open to LAN → Online mode: OFF → Start**. Friends join from Multiplayer. If discovery fails, use Direct Connect with the host's local IP and the port printed in chat.
+
+Authentication is controlled by the host. Updating only the joining player cannot change your friend's authentication setting. Local names are not authenticated, so keep these sessions on trusted networks.
+
+### Different networks: e4all, without Tailscale
+
+Enable **Settings → Host over the internet with e4all (experimental)**, save, and launch the map online once. On the host:
+
+1. Load the world and open it to LAN.
+2. Set **Online Mode: OFF**, then start the LAN world.
+3. Copy the public address printed in chat and share it privately.
+4. Friends use **Multiplayer → Direct Connect** and paste that address.
+
+The launcher pins the [e4all Legacy Forge 2.5.0 build for 1.12.2](https://modrinth.com/mod/e4all/version/uiDLAdOe). It is **beta** and relies on external relay infrastructure. Internet hosting ends when the host closes the world. The launcher does not automatically open a world or expose one merely by installing the mod.
+
+Enabling e4all replaces the launcher's managed LAN Server Properties JAR to avoid conflicting LAN screens. Disabling e4all restores the managed LAN helper on the next launch if LAN support is enabled. User-provided mods are preserved; conflicting user-provided LAN helpers require manual removal.
+
+**The 1.12.2 e4all build does not tunnel Simple Voice Chat or support its newer P2P features.** Game joining can work while voice cannot. Use a separate call, or configure voice networking separately. Read the [upstream documentation](https://github.com/Synquox/e4all) for current limitations.
+
+### Skins and voice chat
+
+Forge 1.12.2 instances also install **CustomSkinLoader 15.1** and **Simple Voice Chat 1.12.2-2.6.27** by default. Each addition has its own Settings toggle. Other Minecraft/loader combinations are left unchanged.
+
+- **Skins:** skin providers are queried by player name. A made-up name has no guaranteed skin. Cached/local skins can work offline. For a local skin, place a PNG at `game/CustomSkinLoader/LocalSkin/skins/YourName.png`; friends need that file locally too to see it. [CustomSkinLoader documentation](https://github.com/xfl03/MCCustomSkinLoader).
+- **Voice:** press **V** to choose your microphone and configure voice chat. The host and joining players need the mod, and firewalls must permit its traffic. Dedicated-server voice setup is separate from the game port. [Voice chat setup](https://modrepo.de/minecraft/voicechat/wiki/server_setup_self_hosted).
+
+Mod downloads are version-pinned, SHA-256 checked, cached and copied atomically into isolated instances. The launcher avoids duplicating matching map/user-provided mods, including in `mods/1.12.2`. Disabling a feature removes only its unmodified launcher-managed JAR. Modified files are preserved with an actionable error. A newly enabled feature must be downloaded online once before offline installation can use it.
+
+## Can three people play a map?
+
+Choose **3 players** in Browse. By default, the filter shows only maps with documentation for that exact group size. **Include unknown counts** lets you explore maps whose capacity is uncertain, without presenting them as confirmed compatible. Resource packs are excluded from player-count searches.
+
+Two people appearing in a gameplay video establishes a documented two-player example—not a maximum of two and not proof that three will work. Explicit creator limits are treated separately. Cards show the available player information, and details link to its source.
+
+The initial metadata is sparse: **five maps have documented two-player information; none currently has established three-player support**. Unknown maps remain visible in normal browsing. In particular, the published *Crack the Loo!* description says three players do not work properly, so it stays excluded from a three-player search even with unknown counts included. Counts describe source evidence, not testing by this project; archive revisions may differ from the published original.
+
+## Performance, saves and limitations
+
+Performance defaults use fast graphics, a six-chunk view distance, fewer particles and a 120 FPS cap. They apply once per map and preserve resource packs, keybindings and later in-game edits. Settings provides opt-out and explicit reapply controls. Game memory is capped to leave headroom for the OS. **These defaults cannot guarantee lag-free play**, and command-block maps may need a higher render distance specified by their creator.
+
+Instances keep worlds, configs and mods separate while sharing Minecraft assets, libraries and Java runtimes. **Repair** prepares dependencies without replacing saves. **Fresh copy** keeps the whole previous instance in a timestamped backup. Make independent backups too; this is experimental software.
+
+The complete archive is browsable, but **not every entry is launch-ready**. Missing or conflicting requirements need a recipe. Initial exact recipes cover TNT Simulator, Donut Factory Tycoon, Pet Simulator 2 and Super Hero Tycoon. No platform is currently marked Verified. Packaging/CLI checks are not multiplayer, microphone, skin-rendering or full gameplay tests. See [VALIDATION.md](VALIDATION.md).
+
+## Troubleshooting and data
+
+Use **Downloads → Export diagnostics** for a redacted log export. Review it before sharing: logs can still contain local paths, player names and connection addresses. Never post passwords, account tokens or private server credentials.
+
+Application data is stored under the OS's local application-data directory in `LubcubsLauncher`:
+
+| Folder | Contents |
+| --- | --- |
+| `instances/<map ID>/game` | World saves, mods, config and game options |
+| `instances/<ID>.backup-<timestamp>` | Full instance backups from Fresh copy |
+| `cache` | Map ZIPs and downloaded friends mods |
+| `shared` | Minecraft assets, libraries and Java runtimes |
+| `logs` | Launcher/game logs and diagnostic exports |
+
+Settings can change the instance directory. Existing instances stay in their original location. Source ZIP import excludes publisher account files, unrelated executables and old logs; imported Java mods are still executable third-party code.
+
+## Build from source
+
+Install the **.NET 10 SDK**. Python 3 is needed for packaging tests and distribution scripts.
 
 ```sh
+dotnet restore LubcubsLauncher.sln --locked-mode
+dotnet test LubcubsLauncher.sln --no-restore
+python3 -m unittest discover -s scripts -p 'test_*.py'
 dotnet run --project src/LubcubsLauncher.Desktop
 ```
 
-## First play
-
-1. On first launch, choose a local player name on the **Player** page and select **Save player**. Play requires an explicitly saved name; no automatic Player identity or Microsoft sign-in is used. Each friend should choose a different name.
-2. Optionally open **Settings**, enter the path to your `Lubcubs Maps.7z`, and click **Index local archive**. Install 7-Zip first (`7z` or `7zz` on PATH; the standard Windows installation is also detected). Indexing lists ZIPs without extracting the collection. Local import works on all three operating systems with 7-Zip installed.
-3. Browse or search, choose a map and click **Install & Play**. Local ZIPs are preferred over downloads. The exact archive SHA-256 must match the catalog. Minecraft assets and Java still require internet on first installation.
-4. Select the map world in Minecraft’s Singleplayer menu. Existing LAN/server controls remain inside Minecraft.
-5. Later, use **Play offline** to launch a fully prepared instance without installing/downloading dependencies. Local profiles do not need an account. Their offline UUIDs are stable and match Minecraft’s name-based identity algorithm.
-
-A solid 7z archive may need to decompress gigabytes internally to reach one ZIP. Only the selected ZIP is written to disk. Cancellation stops extraction. The original archive is never edited. Keep enough disk space for the cached ZIP, temporary unpacking, game, and any fresh-copy backups.
-
-## Readiness and compatibility
-
-- **Verified** is specific to OS and architecture and requires an actual in-game startup check recorded in the recipe.
-- **Experimental** recipes are provided for TNT Simulator, Donut Factory Tycoon, Pet Simulator 2, and Super Hero Tycoon. Exact Forge versions were read from bundled original logs or world FML metadata.
-- **Needs setup** maps can attempt archive inspection. Launch proceeds only if authoritative metadata or a recipe yields a complete configuration. Filename versions alone are insufficient. Some archives may need additional recipes, loaders, resources or compatibility work.
-- Legacy ARM64 maps are blocked with guidance to use an x64 environment; on Apple Silicon use the Intel launcher under Rosetta 2. Modern ARM64 map compatibility is not assumed verified.
-- **Repair game files** restores Minecraft/loader dependencies and leaves worlds/mods/config unchanged. It does not repair custom map content. **Fresh copy** backs up the entire old instance and installs the original map anew.
-- Changing the instance directory selects another library; it does not move existing saves.
-
-## Player names and performance
-
-The Player page validates and saves names independently of game settings, shows the active identity, and resumes a pending launch after setup. Local profiles work in singleplayer, LAN and servers that permit local profiles. Servers requiring Microsoft authentication cannot be joined using this launcher.
-
-Performance defaults are enabled in Settings. Before the first launch of each map, the launcher applies fast graphics, a six-chunk view distance, reduced particles, disabled clouds/entity shadows, two mipmap levels and a 120 FPS cap. Original options are backed up as `options.txt.before-lubcubs`; resource-pack selections, key bindings and mod-specific settings are preserved. Later in-game changes are retained. Disable the option to manage graphics yourself, or explicitly reapply it to installed maps. No optimization mods are added to archived packs.
-
-The Java heap leaves at least 2 GB of total system memory outside the configured heap (with a 1 GB heap floor); the initial heap is 512 MB. This reduces memory pressure but does not guarantee a particular frame rate. World complexity, legacy mods, graphics drivers and hardware still matter.
-
-## Data
-
-The application uses the OS LocalApplicationData/LubcubsLauncher directory. On this Linux host that resolves to `~/.local/share/LubcubsLauncher`.
-
-- `cache/`: catalog, indexed local archive reference, ZIPs, resumable transfers.
-- `shared/`: immutable Minecraft assets, libraries and Java runtime.
-- `instances/<MediaFire ID>/game/`: isolated maps, saves, mods and configuration.
-- `instances/<ID>.backup-<timestamp>/`: prior full instances from fresh copies.
-- `logs/`: redacted launcher/game logs and diagnostic exports.
-
-No publisher login files, unrelated executables or legacy logs are imported from map ZIPs. Map mods themselves are executable Java code. Catalog source URLs and published SHA-256 hashes come from Lubcubs’ official archive.
-
-## Developer commands
+Render and exercise the actual Avalonia UI without a desktop session:
 
 ```sh
-dotnet test tests/LubcubsLauncher.Tests
 dotnet run --project tools/LubcubsLauncher.Preview -- preview.png
+```
+
+CLI examples:
+
+```sh
 dotnet run --project src/LubcubsLauncher.Desktop -- --cli --list
 dotnet run --project src/LubcubsLauncher.Desktop -- --cli --refresh
 dotnet run --project src/LubcubsLauncher.Desktop -- --cli --import "/path/Lubcubs Maps.7z"
-dotnet run --project src/LubcubsLauncher.Desktop -- --cli --data /tmp/lubcubs-test --map lc57d6mc6ywwuwr
+dotnet run --project src/LubcubsLauncher.Desktop -- --cli --data /tmp/lubcubs-test --map lc57d6mc6ywwuwr --launch --username YourName
 ```
 
-Add `--launch --username YourName` to the last command to select a local profile and start Minecraft. `--inspect /path/map.zip` reports detected archive requirements. The preview tool renders the actual desktop UI and exercises all sidebar pages without needing a desktop session.
+`--inspect /path/map.zip` reports detected requirements. Add `--offline` for an already prepared instance, or `--internet-hosting` to enable e4all for that CLI instance. These CLI switches do not change the desktop's saved settings.
 
-## Build and package
+## Packages and releases
 
 ```sh
-python3 scripts/package.py
+python3 scripts/package.py --rid linux-x64
 ```
 
-Creates a self-contained single Windows `.exe`, single Linux executable, and macOS Intel/Apple Silicon `.app` ZIPs under `releases/`. Native runtime dependencies are embedded and extracted internally; there are no DLL sidecars. A Python 3 host and .NET 10 SDK are required only for building. The CI matrix builds/tests on native Windows, Linux and macOS runners. `VERSION` is the version source. Push a matching `vX.Y.Z` tag to automatically create a GitHub release and upload all four platform assets plus SHA-256 checksums. Manual release runs accept an existing tag and validate that it matches the source version. Cross-publishing is a build check, not proof that Minecraft works on another OS. See `VALIDATION.md` for the actual test record.
+Supported RIDs are `win-x64`, `linux-x64`, `osx-x64` and `osx-arm64`. Packages are compressed, self-contained single executables or `.app` bundles, with no DLL sidecars. Native libraries extract internally when necessary. Partial trimming is enabled; full trimming and Native AOT are not used because launcher dependencies rely on reflection. Third-party game mods download separately.
 
-## Extending the catalog
+`VERSION` is the version source. A matching `vX.Y.Z` tag triggers native Windows/Linux/macOS builds, tests, packaging, executable smoke checks and checksum validation. The workflow publishes all four assets together. Build on the target OS for native validation, especially macOS signing/bundle behavior. There is no automatic app updater.
 
-`src/LubcubsLauncher.Core/Data/catalog.json` is the offline snapshot. `recipes.json` overlays exact Minecraft/Forge/Java requirements, evidence, descriptions and platform verification. Use MediaFire IDs as stable identities. Never set `verifiedPlatforms` merely because an archive installs or compiles. Unknown player counts remain unknown.
+## Catalog and attribution
 
-All 186 archive listings include bundled images and editorial summaries. World save icons, selected matching screenshots, and published project/gameplay covers replace category placeholders. Galleries show attribution and source links; ARTWORK-SOURCES.json records provenance. Descriptions based only on archive titles are identified explicitly. The 17 resource packs are labeled as companion content rather than playable worlds. This is an unofficial personal launcher, not a Mojang/Microsoft or Lubcubs product. Third-party dependencies and downloaded game/mod content retain their own licenses. No game or map archives are redistributed in the app packages.
+- `src/LubcubsLauncher.Core/Data/catalog.json`: cached MediaFire listing; online refresh retains offline browsing.
+- `recipes.json`: exact Minecraft/Forge/Java requirements and verification evidence.
+- `presentation.json`: editorial descriptions, gallery sources and structured player-count evidence.
+- `FriendsMods.cs`: pinned public mod downloads and checksums.
 
-Release builds use compressed self-contained single-file publishing with partial trimming. Avalonia and framework code can be trimmed; the launcher Core assembly is rooted and reflection-based JSON remains enabled. Native AOT/full trimming are not enabled because Forge dependencies use reflection. Linux v0.1.3 measured about 28 MB versus v0.1.2’s 53 MB (decimal); sizes vary by platform.
-
-## LAN, skins and voice chat
-
-Forge 1.12.2 instances install three friends mods by default, including existing installations on their next online Play: **LAN Server Properties 1.0**, **CustomSkinLoader 15.1**, and **Simple Voice Chat 1.12.2-2.6.27** (upstream beta). Their public download URLs and SHA-256 checksums are pinned in `FriendsMods.cs`. Downloads are cached and copied atomically into each isolated map. No mod binaries are bundled in the launcher executable. Other Minecraft/loader combinations are left unchanged.
-
-1. Everyone updates the launcher, selects a different local name, and launches the same map online once.
-2. The host loads the world in Singleplayer, presses Escape → **Open to LAN**, sets **Online mode: OFF**, then starts the LAN world. This setting is on the host; updating only the joining player cannot change authentication on a friend's game. Repeat the toggle when reopening the LAN world.
-3. Friends on the same network select **Multiplayer** and join the advertised world. If discovery fails, use Direct Connect with the host's local IP and the port printed in chat. Match Minecraft, Forge and map mods. LAN authentication settings do not bypass authentication on someone else's server.
-4. Press **V** for voice chat setup and microphone selection. The host and joining clients need voice chat installed. Allow Java's game and voice traffic through the local firewall. This provides LAN play; it does not create an internet tunnel. See the [voice chat FAQ](https://dev.modrepo.de/minecraft/voicechat/faq) and [network setup](https://modrepo.de/minecraft/voicechat/wiki/server_setup_self_hosted).
-
-CustomSkinLoader restores skins by player name from its configured skin providers and caches them. A made-up name has no guaranteed online skin. For a local skin, put a PNG at `game/CustomSkinLoader/LocalSkin/skins/YourName.png`; other friends need that file too to see a local-only skin. See [CustomSkinLoader documentation](https://github.com/xfl03/MCCustomSkinLoader). Skin retrieval initially needs internet; cached/local textures can work offline.
-
-The three Settings switches apply on the next launch. Only unmodified launcher-managed JARs are removed when disabled; map/user-provided versions are retained. Existing matching mods are detected by their classes, including in `mods/1.12.2`, to avoid duplicate installations. If a managed JAR was edited, move it aside manually; it is never silently overwritten. Offline Play uses installed/cached mods and never downloads. If a newly enabled mod is missing, the launcher explains how to download it online or disable it. Keep offline-mode LAN games on trusted networks: names are not authenticated.
+Use MediaFire IDs as stable identifiers. Add source links for player counts; do not infer capacities from titles or mark a platform verified merely because it compiled. Bundled artwork attribution is recorded in [ARTWORK-SOURCES.json](ARTWORK-SOURCES.json). See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for dependency and downloaded-mod notices. Original creators retain rights to their maps, artwork and other content.

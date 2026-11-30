@@ -9,7 +9,8 @@ public sealed class FriendsMods(AppPaths paths,Downloader downloader,IReadOnlyLi
  public static readonly IReadOnlyList<FriendsMod> Catalog=Array.AsReadOnly(new[]{
   new FriendsMod("lan","LAN Server Properties","lanserverproperties-1.0.jar","https://mediafilez.forgecdn.net/files/2994/188/lanserverproperties-1.0.jar","15577c28814cda5ce0d6c0e9039a093a6227e2c9ec3716dae9c840ec0a99e263","rikka/lanserverproperties/","https://www.curseforge.com/minecraft/mc-mods/lan-server-properties/files/2994188"),
   new FriendsMod("skins","CustomSkinLoader","CustomSkinLoader_Universal-15.1.jar","https://cdn.modrinth.com/data/idMHQ4n2/versions/yyYvYfZI/CustomSkinLoader_Universal-15.1.jar","c8769a38b3cc1da2a7b2f5827d1a53a24cd1ef6d0784b1eb545569f5882a2ffb","customskinloader/","https://modrinth.com/mod/customskinloader/version/yyYvYfZI"),
-  new FriendsMod("voice","Simple Voice Chat","voicechat-forge-1.12.2-2.6.27.jar","https://cdn.modrinth.com/data/9eGKb6K1/versions/YCa5DHCu/voicechat-forge-1.12.2-2.6.27.jar","4c9608b9f131e33a8705216dec158674cc6dc6ca551cbbbadb367e50a032f8d2","de/maxhenkel/voicechat/","https://modrinth.com/mod/simple-voice-chat/version/YCa5DHCu")
+  new FriendsMod("voice","Simple Voice Chat","voicechat-forge-1.12.2-2.6.27.jar","https://cdn.modrinth.com/data/9eGKb6K1/versions/YCa5DHCu/voicechat-forge-1.12.2-2.6.27.jar","4c9608b9f131e33a8705216dec158674cc6dc6ca551cbbbadb367e50a032f8d2","de/maxhenkel/voicechat/","https://modrinth.com/mod/simple-voice-chat/version/YCa5DHCu"),
+  new FriendsMod("hosting","e4all internet hosting (beta)","e4all_forge-2.5.0+1.12.x.jar","https://cdn.modrinth.com/data/fB1gJLGX/versions/uiDLAdOe/e4all_forge-2.5.0%2B1.12.x.jar","e9c49fae796f4d236841bf4db8f8476ecf4e9a429b256cc59d7b2b1c4ade1370","link/e4mc/","https://modrinth.com/mod/e4all/version/uiDLAdOe")
  });
  public async Task Apply(string game,string minecraft,string? forge,LauncherSettings settings,bool offline,IProgress<WorkProgress>? progress,CancellationToken ct)
  {
@@ -17,8 +18,9 @@ public sealed class FriendsMods(AppPaths paths,Downloader downloader,IReadOnlyLi
   var mods=Path.Combine(game,"mods");Directory.CreateDirectory(mods);
   foreach(var mod in specifications??Catalog){
    ct.ThrowIfCancellationRequested();var target=Path.Combine(mods,"lubcubs-"+mod.Filename);
-   var enabled=mod.Id switch{"lan"=>settings.LanSupport,"skins"=>settings.RestoreSkins,_=>settings.VoiceChat};
+   var enabled=mod.Id switch{"lan"=>settings.LanSupport&&!settings.InternetHosting,"skins"=>settings.RestoreSkins,"voice"=>settings.VoiceChat,"hosting"=>settings.InternetHosting,_=>false};
    if(!enabled){if(File.Exists(target)){if(!await Downloader.Valid(target,mod.Sha256,ct))throw new IOException($"{mod.Title} was modified. Move {target} out of mods manually to disable it.");File.Delete(target);}continue;}
+   if(mod.Id=="hosting"&&Directory.EnumerateFiles(mods,"*.jar",SearchOption.AllDirectories).Any(p=>Contains(p,"rikka/lanserverproperties/")))throw new IOException("e4all replaces LAN Server Properties. Move the map/user-provided LAN Server Properties JAR out of mods before enabling internet hosting. Your file was kept unchanged.");
    // Respect map/user-provided versions, including Forge's version-specific mod folder.
    var folders=new[]{mods,Path.Combine(mods,minecraft)}.Where(Directory.Exists);
    if(folders.SelectMany(p=>Directory.EnumerateFiles(p,"*.jar")).Any(p=>p!=target&&Contains(p,mod.ClassPrefix))){

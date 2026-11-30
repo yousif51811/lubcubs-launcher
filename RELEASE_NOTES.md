@@ -1,3 +1,19 @@
+# v0.1.6
+
+- Add optional e4all internet hosting for Forge 1.12.2: enable in Settings, open to LAN with Online Mode off, and share the generated address. No separate VPN setup required.
+- Pin the legacy beta download/checksum and replace only the managed LAN helper while hosting is enabled. User-provided conflicting helpers are preserved with clear guidance.
+- Add exact party-size and unknown-count filters, player labels and source links. Two-player examples are not treated as maximum capacities; explicit limits remain excluded even when unknowns are included.
+- Rewrite the README with setup, hosting, compatibility, troubleshooting and build documentation, plus a prominent warning that this is an experimental vibecoded hobby project.
+- e4all 1.12.2 does not tunnel voice chat. No end-to-end remote joining or relay availability guarantee is claimed.
+
+# v0.1.6
+
+- Add opt-in e4all internet hosting for Forge 1.12.2, with pinned downloads, offline cache support and automatic switching from the managed LAN helper.
+- Explain how to share the address, the beta status and the lack of voice tunneling on this legacy build.
+- Add party-size filtering, an Include unknown counts option, card labels and source links. Keep documented examples separate from explicit maximums; do not invent three-player support.
+- Add five sourced player-count records and tests for filtering, hosting conflicts and switching back to LAN.
+- Rewrite the README with setup, troubleshooting, compatibility details and a prominent vibecoded/experimental warning; prepare the repository for public access.
+
 # v0.1.5
 
 - Automatically install LAN Server Properties, CustomSkinLoader and Simple Voice Chat for Forge 1.12.2, including existing instances on online Play.

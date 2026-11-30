@@ -15,7 +15,9 @@ public sealed partial class MainWindow:Window {
  readonly Button cancel=Button("Cancel",()=>{});
  readonly TextBox search=new(){PlaceholderText="Search maps…",Width=240};readonly ComboBox category=new(){Width=145};readonly ComboBox creator=new(){Width=150};
  WrapPanel cards=new(){Orientation=Orientation.Horizontal};StackPanel detail=new(){Spacing=12,Margin=new Thickness(20)};TextBlock count=Text("",12,"#B4BEAA");
- StackPanel? filtersPanel;
+ Panel? filtersPanel;
+ readonly ComboBox party=new(){Name="PlayerCountFilter",Width=174,ItemsSource=new[]{"All player counts","1 player","2 players","3 players","4 players","5 players","6 players","7 players","8 players","Unknown player count"},SelectedIndex=0};
+ readonly CheckBox unknownPlayers=new(){Name="IncludeUnknownPlayers",Content="Include unknown counts",IsEnabled=false};
  readonly List<string> history=[];CancellationTokenSource? operation;MapEntry? selected;string current="Browse";bool busy;bool playing;bool loaded;string? activeMap;bool gameStarted;
  static IBrush B(string c)=>Brush.Parse(c);
  static TextBlock Text(string t,double size=14,string color="#EEEBD9")=>new(){Text=t,FontSize=size,Foreground=B(color),TextWrapping=TextWrapping.Wrap};
@@ -31,6 +33,7 @@ public sealed partial class MainWindow:Window {
   Grid.SetColumn(page,1);shell.Children.Add(page);
   var footer=new Grid{ColumnDefinitions=new ColumnDefinitions("*,110"),Margin=new Thickness(22,8)};var footText=new StackPanel{Spacing=6};footText.Children.Add(status);footText.Children.Add(progress);footer.Children.Add(footText);cancel.Click+=(_,_)=>operation?.Cancel();cancel.IsVisible=false;progress.IsVisible=false;Grid.SetColumn(cancel,1);footer.Children.Add(cancel);Grid.SetRow(footer,1);Grid.SetColumnSpan(footer,2);shell.Children.Add(footer);Content=shell;
   category.ItemsSource=new[]{"All categories","Tycoon","Simulator","Adventure","Minigame","Resource pack","Other"};category.SelectedIndex=0;
+  party.SelectionChanged+=(_,_)=>{unknownPlayers.IsEnabled=party.SelectedIndex is >=1 and <=8;Filter();};unknownPlayers.IsCheckedChanged+=(_,_)=>Filter();
   search.TextChanged+=(_,_)=>Filter();category.SelectionChanged+=(_,_)=>Filter();creator.SelectionChanged+=(_,_)=>Filter();
   Opened+=async(_,_)=>await Initialize();Closing+=(_,e)=>{if(busy){e.Cancel=true;status.Text="Cancel the current installation before closing. Minecraft can keep running separately.";}else http.Dispose();};
  }
@@ -41,9 +44,9 @@ public sealed partial class MainWindow:Window {
  void Navigate(string destination){refreshPlayerControls=null;if(destination!="Player")pendingPlay=null;current=destination;navigation.Children.Clear();foreach(var name in new[]{"Browse","Installed","Downloads","Player","Settings"}){var n=name;var b=Button((name==destination?"▸  ":"   ")+name,()=>Navigate(n),name==destination);b.HorizontalAlignment=HorizontalAlignment.Stretch;navigation.Children.Add(b);}filtersPanel?.Children.Clear();page.Children.Clear();page.RowDefinitions.Clear();page.ColumnDefinitions.Clear();
   if(destination is "Browse" or "Installed")BuildBrowse();else if(destination=="Player")BuildAccounts();else if(destination=="Settings")BuildSettings();else BuildDownloads();
  }
- void BuildBrowse(){cards=new WrapPanel{Orientation=Orientation.Horizontal};detail=new StackPanel{Spacing=12,Margin=new Thickness(20)};count=Text("",12,"#B4BEAA");page.RowDefinitions=new RowDefinitions("155,70,*");page.ColumnDefinitions=new ColumnDefinitions("*,310");
+ void BuildBrowse(){cards=new WrapPanel{Orientation=Orientation.Horizontal};detail=new StackPanel{Spacing=12,Margin=new Thickness(20)};count=Text("",12,"#B4BEAA");page.RowDefinitions=new RowDefinitions("155,110,*");page.ColumnDefinitions=new ColumnDefinitions("*,310");
   var hero=new Grid();hero.Children.Add(new Terrain("stone"));var banner=new StackPanel{Margin=new Thickness(28,22),Spacing=8};banner.Children.Add(Text("PICK A WORLD. PRESS PLAY.",11,"#A7C879"));banner.Children.Add(Heading(current=="Installed"?"Your saved adventures":"A whole world of Lubcubs",28));banner.Children.Add(Text(settings.HasPlayer?$"Playing as {settings.Profile.Name} • Tycoons, simulators & adventures.":"Choose a player name, pick a map, and play.",14,"#B4C0AA"));hero.Children.Add(banner);Grid.SetColumnSpan(hero,2);page.Children.Add(hero);
-  var filters=filtersPanel=new StackPanel{Orientation=Orientation.Horizontal,Spacing=10,Margin=new Thickness(24,15)};filters.Children.Add(search);filters.Children.Add(category);filters.Children.Add(creator);Grid.SetRow(filters,1);Grid.SetColumnSpan(filters,2);page.Children.Add(filters);
+  var filters=filtersPanel=new WrapPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(20,10)};foreach(var control in new Control[]{search,category,creator,party,unknownPlayers}){control.Margin=new Thickness(4,4);filters.Children.Add(control);}Grid.SetRow(filters,1);Grid.SetColumnSpan(filters,2);page.Children.Add(filters);
   var body=new DockPanel{Margin=new Thickness(20,0,0,0)};DockPanel.SetDock(count,Dock.Top);count.Margin=new Thickness(6,0,0,12);body.Children.Add(count);body.Children.Add(new ScrollViewer{Content=cards,HorizontalScrollBarVisibility=Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled});Grid.SetRow(body,2);page.Children.Add(body);
   var details=new Border{Background=B("#263025"),BorderBrush=B("#46513B"),BorderThickness=new Thickness(1,0,0,0),Child=new ScrollViewer{Content=detail}};Grid.SetColumn(details,1);Grid.SetRow(details,2);page.Children.Add(details);Filter();Details();
  }
@@ -55,9 +58,11 @@ public sealed partial class MainWindow:Window {
    (current!="Installed"||installed.Contains(m.Id))&&
    (query.Length==0||$"{m.Title} {m.Creator} {m.Folder} {Presentation(m)?.Summary} {string.Join(' ',Presentation(m)?.Tags??[])}".Contains(query,StringComparison.OrdinalIgnoreCase))&&
    (category.SelectedIndex<=0||(Presentation(m)?.IsResourcePack==true?"Resource pack":m.Category)==category.SelectedItem?.ToString())&&
-   (creator.SelectedIndex<=0||m.Creator==creator.SelectedItem?.ToString()))
+   (creator.SelectedIndex<=0||m.Creator==creator.SelectedItem?.ToString())&&
+   PlayerCounts.Matches(Presentation(m),party.SelectedIndex==9?-1:Math.Max(0,party.SelectedIndex),unknownPlayers.IsChecked==true))
    .OrderByDescending(m=>Recipe(m)!=null).ThenBy(m=>Presentation(m)?.Title??m.Title).ToList();
-  count.Text=$"{visible.Count} ITEMS  •  {installed.Count} INSTALLED";
+  if(selected!=null&&!visible.Any(m=>m.Id==selected.Id)){selected=null;Details();}
+  count.Text=$"{visible.Count} ITEMS  •  {installed.Count} INSTALLED"+(party.SelectedIndex is >=1 and <=8?unknownPlayers.IsChecked==true?"  •  Unknown group sizes included; check map notes":"  •  Documented group sizes only":"");
   foreach(var m in visible)
   {
    var info=Presentation(m);var card=new StackPanel{Spacing=8};
@@ -65,11 +70,12 @@ public sealed partial class MainWindow:Window {
    var title=Heading(info?.Title??m.Title,15);title.Height=42;title.TextTrimming=TextTrimming.CharacterEllipsis;card.Children.Add(title);
    var summary=Text(info?.Summary??"An archived Lubcubs creation. Open its details to check setup.",12,"#C5CEB9");summary.Height=48;summary.TextTrimming=TextTrimming.CharacterEllipsis;card.Children.Add(summary);
    card.Children.Add(Text($"{(info?.IsResourcePack==true?"RESOURCE PACK":m.Category.ToUpperInvariant())}  •  {m.MinecraftHint??"Version unknown"}",10,"#A9BA96"));
+   card.Children.Add(Text(PlayerCounts.Label(info),11,"#B9CD9C"));
    card.Children.Add(Text($"{(installed.Contains(m.Id)?"Installed":localIndex?.Entries.ContainsKey(m.Id)==true?"Local archive":m.SizeLabel)}",11,"#C9C49E"));
    var button=new Button{Content=card,Width=248,Margin=new Thickness(5,0,7,12),Padding=new Thickness(10),CornerRadius=new CornerRadius(0),Background=B(selected?.Id==m.Id?"#39482F":"#2B3428"),BorderBrush=B(selected?.Id==m.Id?"#A9C67E":"#4A553E"),BorderThickness=new Thickness(1,1,1,3)};
    button.Click+=(_,_)=>{selected=m;Details();};cards.Children.Add(button);
   }
-  if(visible.Count==0)cards.Children.Add(Text("No matches. Try a map name, theme, or another filter.",16));
+  if(visible.Count==0)cards.Children.Add(Text(party.SelectedIndex is >=1 and <=8?"No documented matches for this group size. Include unknown counts to explore maps with unconfirmed capacity.":"No matches. Try a map name, theme, or another filter.",16));
  }
  void Details()
  {
@@ -88,7 +94,7 @@ public sealed partial class MainWindow:Window {
   {
    var play=Button(activeMap==m.Id?(gameStarted?"MINECRAFT IS OPEN":"STARTING MINECRAFT…"):(ready?"PLAY":"INSTALL & PLAY"),()=>_ = Play(m,false,false),true);play.IsEnabled=!busy&&!playing&&(m.Available||localIndex?.Entries.ContainsKey(m.Id)==true||ready);detail.Children.Add(play);
    detail.Children.Add(Text(activeMap==m.Id?(gameStarted?"Choose Singleplayer, then select your map. Close Minecraft to play another map.":"Preparing your world and starting Minecraft…"):(ready?"Open Minecraft, then choose your map in Singleplayer.":"Downloads the game and prepares a separate world for this map."),12,"#B2BDA4"));
-   if(FriendsMods.Supported(Recipe(m)?.Minecraft??m.MinecraftHint??"",Recipe(m)?.Forge))detail.Children.Add(Text("LAN: host opens the world → Open to LAN → Online mode OFF → Start. Friends join from Multiplayer with different player names. Voice chat: press V. All players need matching map mods.",12,"#B9CD9C"));
+   if(FriendsMods.Supported(Recipe(m)?.Minecraft??m.MinecraftHint??"",Recipe(m)?.Forge))detail.Children.Add(Text("LAN: host opens the world → Open to LAN → Online mode OFF → Start. Friends join from Multiplayer with different player names. Voice chat: press V. All players need matching map mods. Enable e4all internet hosting in Settings to share an address without a VPN (voice chat is not tunneled).",12,"#B9CD9C"));
    if(ready){var options=new StackPanel{Spacing=8};options.Children.Add(Button("Play offline",()=>_ = Play(m,false,true)));options.Children.Add(Button("Repair game files",()=>_ = Repair(m)));options.Children.Add(Button("Fresh copy…",()=>_ = ConfirmFresh(m)));options.Children.Add(Button("Open instance",()=>OpenPath(InstallService.InstanceDirectory(settings,m.Id))));detail.Children.Add(new Expander{Header="World options",Content=options,HorizontalAlignment=HorizontalAlignment.Stretch});}
   }
   else detail.Children.Add(Text("This download contains companion textures, not a standalone world. Use it with the matching map.",12,"#D0C89B"));
@@ -114,8 +120,9 @@ public sealed partial class MainWindow:Window {
   var facts=$"Minecraft {recipe?.Minecraft??m.MinecraftHint??"needs detection"}\n{m.SizeLabel} archive";
   if(info?.ModCount>0)facts+=$"\n{info.ModCount} bundled mod files";
   if(recipe?.Forge!=null)facts+="\nForge "+recipe.Forge;
-  if(info?.IsResourcePack!=true)facts+="\nPlayers: "+(recipe?.PlayerInfo??"Not verified");
+  if(info?.IsResourcePack!=true)facts+="\nPlayers: "+(info?.Players?.Note??recipe?.PlayerInfo??"Unknown — no reliable player-count information");
   detail.Children.Add(Text(facts,12,"#B2BDA4"));
+  if(info?.Players is {} players)detail.Children.Add(Button("Player-count source",()=>OpenPath(players.SourceUrl)));
   detail.Children.Add(Button("Open download page",()=>OpenPath(m.SourceUrl)));
   if(info?.Media.FirstOrDefault() is { } source)
   {
@@ -142,13 +149,15 @@ public sealed partial class MainWindow:Window {
  void BuildDownloads(){var p=PageBody("Downloads & workbench","Installation progress, recent activity, and help when a map needs attention.");p.Children.Add(Button("Refresh online catalog",()=>_ = RefreshCatalog()));p.Children.Add(Button("Export diagnostics",()=>{var file=log.Export();status.Text="Diagnostics saved: "+file;OpenPath(paths.Logs);}));p.Children.Add(Button("Open cache folder",()=>OpenPath(paths.Cache)));foreach(var line in history.TakeLast(30))p.Children.Add(Text("• "+line,13));p.Children.Add(Text("Downloads are checked against published SHA-256 hashes. Cancelled transfers resume when the server supports byte ranges.",12,"#A3B093"));}
  void BuildSettings(){var p=PageBody("Settings","Make room for your adventures. Changes apply to the next launch.");
   TextBox Field(string label,string value){p.Children.Add(Text(label,11,"#B4C78D"));var t=new TextBox{Text=value,Width=650};p.Children.Add(t);return t;}
+  var hosting=new CheckBox{Name="InternetHosting",Content="Host over the internet with e4all (experimental)",IsChecked=settings.InternetHosting};p.Children.Add(hosting);
+  p.Children.Add(Text("Forge 1.12.2 only. Replaces the managed LAN helper. Open to LAN → Online mode OFF → Start, then share the address printed in chat. No VPN needed. This beta does not tunnel voice chat; share the address privately and close the world to stop hosting.",12,"#A3B093"));
   var lan=new CheckBox{Content="LAN with local names",IsChecked=settings.LanSupport};p.Children.Add(lan);
   var skins=new CheckBox{Content="Restore player skins",IsChecked=settings.RestoreSkins};p.Children.Add(skins);
   var voice=new CheckBox{Content="Proximity voice chat",IsChecked=settings.VoiceChat};p.Children.Add(voice);
   p.Children.Add(Text("Friends mods install automatically for Forge 1.12.2. Host: Open to LAN → Online mode OFF. Voice: press V to set up your microphone; host and friends need the mod. Keep LAN games on a trusted network.",12,"#A3B093"));
   var optimize=new CheckBox{Content="Use performance defaults (recommended)",IsChecked=settings.OptimizeGame};p.Children.Add(optimize);p.Children.Add(Text("Fast graphics, 6-chunk view distance, fewer particles and a 120 FPS cap. Applied once per map; later in-game changes are kept.",12,"#A3B093"));
   var folder=Field("INSTANCE DIRECTORY",settings.InstallDirectory);var ram=Field("MEMORY (MB)",settings.RamMb.ToString());var width=Field("WINDOW WIDTH",settings.Width.ToString());var height=Field("WINDOW HEIGHT",settings.Height.ToString());var java=Field("JAVA EXECUTABLE OVERRIDE (OPTIONAL)",settings.JavaOverride??"");
-  p.Children.Add(Button("Save settings",()=>_ = Run(async ct=>{var next=settings.Copy();next.InstallDirectory=folder.Text?.Trim()??"";next.RamMb=int.Parse(ram.Text??"");next.Width=int.Parse(width.Text??"");next.Height=int.Parse(height.Text??"");next.JavaOverride=java.Text?.Trim();next.OptimizeGame=optimize.IsChecked==true;next.LanSupport=lan.IsChecked==true;next.RestoreSkins=skins.IsChecked==true;next.VoiceChat=voice.IsChecked==true;next.Validate();settings=next;await Save(ct);await LoadInstalled();},"Saving settings"),true));p.Children.Add(Text("Changing the instance directory selects another library; existing instances stay in their original location.",12,"#A3B093"));
+  p.Children.Add(Button("Save settings",()=>_ = Run(async ct=>{var next=settings.Copy();next.InstallDirectory=folder.Text?.Trim()??"";next.RamMb=int.Parse(ram.Text??"");next.Width=int.Parse(width.Text??"");next.Height=int.Parse(height.Text??"");next.JavaOverride=java.Text?.Trim();next.OptimizeGame=optimize.IsChecked==true;next.LanSupport=lan.IsChecked==true;next.InternetHosting=hosting.IsChecked==true;next.RestoreSkins=skins.IsChecked==true;next.VoiceChat=voice.IsChecked==true;next.Validate();settings=next;await Save(ct);await LoadInstalled();},"Saving settings"),true));p.Children.Add(Text("Changing the instance directory selects another library; existing instances stay in their original location.",12,"#A3B093"));
   p.Children.Add(Button("Reapply performance defaults to installed maps",()=>_ = Run(async ct=>{foreach(var id in installed){var manifest=await InstallService.Installed(settings,id);if(manifest!=null)await GamePerformance.Apply(manifest.GameDirectory,manifest.Minecraft,true,ct,true);}},"Applying performance defaults")));
   var archive=Field("LOCAL LUBCUBS .7z ARCHIVE",localIndex?.ArchivePath??"");p.Children.Add(Button("Index local archive",()=>_ = Run(async ct=>{var n=await local.Register(archive.Text??"",maps,ct);localIndex=await local.Load();history.Add($"Matched {n} local maps");},"Indexing local archive"),true));p.Children.Add(Text("Requires 7-Zip (7z or 7zz). The original archive stays unchanged. Only the selected ZIP is extracted and cached; solid archives can take time to seek.",12,"#A3B093"));
  }

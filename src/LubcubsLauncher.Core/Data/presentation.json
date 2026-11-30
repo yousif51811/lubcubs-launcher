@@ -761,7 +761,15 @@
         "height": 64
       }
     ],
-    "descriptionSource": "https://www.minecraftmaps.com/25471-crack-the-loo"
+    "descriptionSource": "https://www.minecraftmaps.com/25471-crack-the-loo",
+    "players": {
+      "documentedCounts": [
+        2
+      ],
+      "maximumPlayers": 2,
+      "note": "The creator reports two-player testing and says three players will not work properly. This guidance is from the original map release; the archived conversion is untested.",
+      "sourceUrl": "https://www.minecraftmaps.com/25471-crack-the-loo"
+    }
   },
   {
     "mapId": "0emsj9cwp1cm2zy",
@@ -2188,7 +2196,14 @@
         "height": 64
       }
     ],
-    "descriptionSource": "https://www.youtube.com/watch?v=FHKkEvhhQeg"
+    "descriptionSource": "https://www.youtube.com/watch?v=FHKkEvhhQeg",
+    "players": {
+      "documentedCounts": [
+        2
+      ],
+      "note": "Two-player gameplay is documented. Three or more players have not been established; this is not a two-player maximum.",
+      "sourceUrl": "https://www.youtube.com/watch?v=FHKkEvhhQeg"
+    }
   },
   {
     "mapId": "zhc57bkam0cumeg",
@@ -4047,7 +4062,14 @@
         "height": 360
       }
     ],
-    "descriptionSource": "https://www.youtube.com/watch?v=30EKADD3Rl8"
+    "descriptionSource": "https://www.youtube.com/watch?v=30EKADD3Rl8",
+    "players": {
+      "documentedCounts": [
+        2
+      ],
+      "note": "Two-player gameplay is documented. Three or more players have not been established; this is not a two-player maximum.",
+      "sourceUrl": "https://www.youtube.com/watch?v=30EKADD3Rl8"
+    }
   },
   {
     "mapId": "3dij5rpg2suwxi4",
@@ -4168,7 +4190,14 @@
         "height": 64
       }
     ],
-    "descriptionSource": "https://www.cranberrycreatives.com/ARTS_AND_ENTERTAINMENT/MINECRAFT_MAPS/TNT_SIMULATOR"
+    "descriptionSource": "https://www.cranberrycreatives.com/ARTS_AND_ENTERTAINMENT/MINECRAFT_MAPS/TNT_SIMULATOR",
+    "players": {
+      "documentedCounts": [
+        2
+      ],
+      "note": "Two-player gameplay is documented. Three or more players have not been established; this is not a two-player maximum.",
+      "sourceUrl": "https://www.cranberrycreatives.com/ARTS_AND_ENTERTAINMENT/MINECRAFT_MAPS/TNT_SIMULATOR"
+    }
   },
   {
     "mapId": "5c3nrju6p7tatlu",
@@ -4516,7 +4545,14 @@
         "height": 360
       }
     ],
-    "descriptionSource": "https://www.youtube.com/watch?v=xrSHnbTCANA"
+    "descriptionSource": "https://www.youtube.com/watch?v=xrSHnbTCANA",
+    "players": {
+      "documentedCounts": [
+        2
+      ],
+      "note": "Two-player gameplay is documented. Three or more players have not been established; this is not a two-player maximum.",
+      "sourceUrl": "https://www.youtube.com/watch?v=xrSHnbTCANA"
+    }
   },
   {
     "mapId": "1ct0lvb1x8yp59g",

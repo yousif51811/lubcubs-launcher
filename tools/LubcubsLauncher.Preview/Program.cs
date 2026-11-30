@@ -37,12 +37,20 @@ if(saved?.HasPlayer!=true||saved.Profile.Name!="Friend_1")throw new Exception("P
 if(!window.GetVisualDescendants().OfType<TextBlock>().Any(t=>t.Text=="Friend_1"))throw new Exception("Saved player feedback missing");
 Capture(Path.Combine(Path.GetDirectoryName(output)!,"player-selected.png"));
 foreach(var label in new[]{"Installed","Browse","Downloads","Player","Settings","Browse"}){Click(label);Console.WriteLine("Navigation OK: "+label);}
-Click("Settings");window.GetVisualDescendants().OfType<CheckBox>().Single(c=>Equals(c.Content,"Use performance defaults (recommended)")).IsChecked=false;Click("Save settings");Pump();
+Click("Settings");window.GetVisualDescendants().OfType<CheckBox>().Single(c=>c.Name=="InternetHosting").IsChecked=true;window.GetVisualDescendants().OfType<CheckBox>().Single(c=>Equals(c.Content,"Use performance defaults (recommended)")).IsChecked=false;Click("Save settings");Pump();
 saved=Task.Run(()=>LubcubsLauncher.Core.JsonStore.Read<LubcubsLauncher.Core.LauncherSettings>(Path.Combine(testRoot,"settings.json"))).GetAwaiter().GetResult();
-if(saved?.HasPlayer!=true||saved.OptimizeGame)throw new Exception("Settings lost player selection or optimization choice");
+if(saved?.HasPlayer!=true||saved.OptimizeGame||!saved.InternetHosting)throw new Exception("Settings lost player selection or optimization choice");
 Click("Browse");
 if(window.GetVisualDescendants().OfType<Button>().Any(b=>b.IsVisible&&Equals(b.Content,"Cancel")))throw new Exception("Idle Cancel must be hidden");
-if(window.GetVisualDescendants().OfType<ComboBox>().Count()!=2)throw new Exception("Only category and creator filters expected");
+if(window.GetVisualDescendants().OfType<ComboBox>().Count()!=3)throw new Exception("Category, creator and player count filters expected");
+var party=window.GetVisualDescendants().OfType<ComboBox>().Single(c=>c.Name=="PlayerCountFilter");
+int CardCount()=>window.GetVisualDescendants().OfType<Button>().Count(b=>b.Content is StackPanel);
+party.SelectedIndex=2;Pump();if(CardCount()!=5)throw new Exception("Two-player filter did not show documented maps");
+party.SelectedIndex=3;Pump();if(CardCount()!=0)throw new Exception("Invented three-player support");
+window.GetVisualDescendants().OfType<CheckBox>().Single(c=>c.Name=="IncludeUnknownPlayers").IsChecked=true;Pump();if(CardCount()==0)throw new Exception("Cannot explore unknown group sizes");
+Capture(Path.Combine(Path.GetDirectoryName(output)!,"player-filter.png"));
+party.SelectedIndex=9;Pump();if(CardCount()==0)throw new Exception("Unknown player-count filter failed");
+party.SelectedIndex=0;Pump();
 window.GetVisualDescendants().OfType<Button>().First(b=>b.Content is StackPanel).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Pump();Capture(output);
 window.Close();
 window=new MainWindow(testRoot,false);window.Show();Pump();Pump();
