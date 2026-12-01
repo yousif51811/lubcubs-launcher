@@ -1,3 +1,11 @@
+# v0.1.8
+
+- Fix default voice chat crashing maps with older bundled Mixin libraries. Automatically install a pinned, early-loading MixinBooter compatibility runtime for all Forge 1.12.2 instances using voice chat or e4all; no map-ID exceptions.
+- Use the legacy-compatible Mixin 0.8.2 runtime, avoiding newer local-variable capture changes that break older map mods. Keep original mods and saves intact and respect user-provided MixinBooter copies.
+- Existing installations receive the dependency on their next online Play; cache it once for subsequent offline launches. No fresh copy or world reset needed.
+- Add regression coverage for old libraries in root/version-specific mod folders, dependency ordering, both consumers, offline cache recovery, disabling addons, modified files, and user-provided runtimes.
+- Validation: 89 .NET tests and six packaging tests pass. Bubble Gum Simulator startup on Linux x64 loads all 38 mods with voice chat, both offline and alongside optional e4all. Remote voice/gameplay was not tested.
+
 # v0.1.7
 
 - Add an integrated Tailscale page: official installer/setup, service start, browser sign-in, connect/disconnect and live status.

@@ -95,6 +95,8 @@ Enabling e4all replaces the launcher's managed LAN Server Properties JAR to avoi
 
 ### Skins and voice chat
 
+On Forge 1.12.2, enabling voice chat or e4all also installs a checksum-pinned MixinBooter compatibility runtime before older bundled Mixin libraries. This applies to every supported map, including existing installations on their next **Play**. Go online once after updating to cache the new dependency; subsequent launches work offline. The launcher keeps map mods and worlds intact and respects user-provided MixinBooter copies. Custom mod combinations may still need manual compatibility work.
+
 Forge 1.12.2 instances also install **CustomSkinLoader 15.1** and **Simple Voice Chat 1.12.2-2.6.27** by default. Each addition has its own Settings toggle. Other Minecraft/loader combinations are left unchanged.
 
 - **Skins:** skin providers are queried by player name. A made-up name has no guaranteed skin. Cached/local skins can work offline. For a local skin, place a PNG at `game/CustomSkinLoader/LocalSkin/skins/YourName.png`; friends need that file locally too to see it. [CustomSkinLoader documentation](https://github.com/xfl03/MCCustomSkinLoader).

@@ -8,6 +8,7 @@ The application does not bundle Minecraft, Forge, Java runtimes, map ZIPs or mod
 
 The launcher downloads unmodified official mod files directly from publisher distribution URLs; they are not included in this repository or launcher packages. Their own licenses apply:
 
+- MixinBooter 4.2 (Mixin 0.8.2), Rongmario and contributors: [official file](https://www.curseforge.com/minecraft/mc-mods/mixin-booter/files/3687785), [LGPL-2.1 source/license](https://github.com/CleanroomMC/MixinBooter). Pinned for legacy mod compatibility; downloaded unmodified at runtime.
 - LAN Server Properties 1.0, Rikka0_0 / CISM: [official file](https://www.curseforge.com/minecraft/mc-mods/lan-server-properties/files/2994188), [source branch](https://github.com/rikka0w0/LanServerProperties/tree/1.12.2). All rights retained by the author.
 - CustomSkinLoader Universal 15.1, xfl03 and contributors: [official file](https://modrinth.com/mod/customskinloader/version/yyYvYfZI), [GPL-3.0 source/license](https://github.com/xfl03/MCCustomSkinLoader).
 - Simple Voice Chat Forge 1.12.2-2.6.27, Max Henkel: [official file](https://modrinth.com/mod/simple-voice-chat/version/YCa5DHCu), [source/license](https://github.com/henkelmax/simple-voice-chat). All rights reserved; upstream beta for this Minecraft version.
